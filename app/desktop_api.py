@@ -9,6 +9,23 @@ from pathlib import Path
 
 import webview
 
+
+def _get_file_dialog_type(kind):
+    """Zwraca typ dialogu zgodny z różnymi wersjami pywebview."""
+    file_dialog = getattr(webview, "FileDialog", None)
+
+    if file_dialog is not None and hasattr(file_dialog, kind):
+        return getattr(file_dialog, kind)
+
+    legacy_name = f"{kind}_DIALOG"
+    value = getattr(webview, legacy_name, None)
+
+    if value is None:
+        raise RuntimeError(f"Brak obsługi dialogu pywebview: {kind}")
+
+    return value() if callable(value) else value
+
+
 from .session import ProjectSession
 from .ai_import import prepare_ai_project
 
@@ -224,7 +241,7 @@ class DesktopAPI:
         try:
             window = self._require_window()
             selected = window.create_file_dialog(
-                webview.FOLDER_DIALOG,
+                _get_file_dialog_type("FOLDER"),
                 directory=str(self._project_folder),
                 allow_multiple=False,
             )
@@ -268,7 +285,7 @@ class DesktopAPI:
         try:
             window = self._require_window()
             selected = window.create_file_dialog(
-                webview.OPEN_DIALOG,
+                _get_file_dialog_type("OPEN"),
                 directory=str(self._project_folder),
                 allow_multiple=False,
             )
@@ -302,7 +319,7 @@ class DesktopAPI:
         try:
             window = self._require_window()
             selected = window.create_file_dialog(
-                webview.OPEN_DIALOG,
+                _get_file_dialog_type("OPEN"),
                 directory=str(self._project_folder),
                 allow_multiple=False,
                 file_types=("Projekty Kicia Graf (*.kic)",),
@@ -346,7 +363,7 @@ class DesktopAPI:
             filename = self._suggested_filename()
 
             selected = window.create_file_dialog(
-                webview.SAVE_DIALOG,
+                _get_file_dialog_type("SAVE"),
                 directory=str(self._project_folder),
                 save_filename=filename,
                 file_types=("Projekty Kicia Graf (*.kic)",),
@@ -393,7 +410,7 @@ class DesktopAPI:
 
             window = self._require_window()
             selected = window.create_file_dialog(
-                webview.SAVE_DIALOG,
+                _get_file_dialog_type("SAVE"),
                 directory=str(self._project_folder),
                 save_filename=filename,
                 file_types=("Projekty Kicia Graf (*.kic)",),
@@ -497,7 +514,7 @@ class DesktopAPI:
                 safe_name += ".pdf"
 
             selected = window.create_file_dialog(
-                webview.SAVE_DIALOG,
+                _get_file_dialog_type("SAVE"),
                 directory=str(self._project_folder),
                 save_filename=safe_name,
                 file_types=("Pliki PDF (*.pdf)",),
