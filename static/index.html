@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8"><title>KiciaGraf</title>
+<link rel="stylesheet" href="css/layout.css">
+<link rel="stylesheet" href="css/canvas.css">
+<link rel="stylesheet" href="css/projects.css">
+<link rel="stylesheet" href="css/sidebar.css">
+<link rel="stylesheet" href="css/doc.css">
+<link rel="stylesheet" href="css/about.css">
+<style>
+  .input-row { display: flex; gap: 6px; align-items: flex-start; }
+  .input-row textarea { flex: 1; }
+  .save-icon { width: 32px; height: 32px; border: none; background: var(--green); border-radius: 8px; cursor: pointer; font-size: 16px; flex-shrink: 0; }
+  #zoom-row { display: flex; gap: 4px; align-items: center; }
+  #zoom-row button { padding: 4px 10px; border-radius: 6px; border: 1.5px solid var(--border); background: var(--bg); cursor: pointer; font-size: 14px; }
+  #canvas-wrap { overflow: auto; }
+  #f-title { min-height: 120px; font-family: system-ui, sans-serif; font-size: 13px; line-height: 1.5; }
+
+  /* Toolbar z ikonami */
+  #toolbar { gap: 2px; display: flex; align-items: center; padding: 0 4px; }
+  #toolbar button { background: transparent; border: none; padding: 2px; margin: 0; cursor: pointer; transition: filter 0.15s; }
+  #toolbar button:hover { filter: brightness(0.88); }
+  #toolbar button img { display: block; height: 56px; }
+  #zoom-row { gap: 0px; }
+  #zoom-row button { padding: 2px !important; }
+  #filter-input { margin: 0 4px; }
+
+  #dropdown-menu button:hover { background: rgba(0,0,0,0.06); border-radius: 4px; }
+  #dropdown-menu button:hover img { filter: brightness(0.85); }
+
+  .kanban-header button { background: transparent; border: none; padding: 2px; cursor: pointer; transition: filter 0.15s; }
+  .kanban-header button:hover { filter: brightness(0.88); }
+  .kanban-header button img { display: block; }
+</style>
+<link rel="stylesheet" href="css/auth.css">
+<link rel="stylesheet" href="css/minimap.css">
+<link rel="stylesheet" href="css/kanban.css">
+</head>
+<body>
+<div id="auth-screen">
+  <div class="auth-box" id="login-box">
+    <h2 data-i18n="auth.login_title">🔐 KiciaGraf</h2>
+    <input id="login-input" data-i18n-placeholder="auth.username" placeholder="Login">
+    <input id="pass-input" type="password" data-i18n-placeholder="auth.password" placeholder="Hasło">
+    <div class="error" id="login-error"></div>
+    <label style="display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer;padding:8px 0"><input type="checkbox" id="login-shared" style="width:18px;height:18px"> <span data-i18n="auth.company_login">🏢 Logowanie firmowe (wspólne pliki)</span></label>
+    <button class="btn-login" onclick="doLogin()" data-i18n="auth.login">Zaloguj</button>
+    <button class="btn-register" onclick="showRegister()" data-i18n="auth.create_account">Załóż konto</button>
+  </div>
+  <div class="auth-box" id="register-box" style="display:none">
+    <h2 data-i18n="auth.register_title">📝 Nowe konto</h2>
+    <input id="reg-login" data-i18n-placeholder="auth.username" placeholder="Login">
+    <input id="reg-pass" type="password" data-i18n-placeholder="auth.password" placeholder="Hasło">
+    <div class="info" id="reg-info"></div>
+    <button class="btn-register" onclick="doRegister()" data-i18n="auth.register">Zarejestruj</button>
+    <button class="btn-login" onclick="showLogin()" data-i18n="auth.back">← Powrót</button>
+  </div>
+  <div class="auth-box" id="reset-box" style="display:none">
+    <h2 data-i18n="auth.reset_title">🔑 Nowe hasło</h2>
+    <input id="reset-old" type="password" data-i18n-placeholder="auth.old_password" placeholder="Stare hasło">
+    <input id="reset-new" type="password" data-i18n-placeholder="auth.new_password" placeholder="Nowe hasło">
+    <div class="error" id="reset-error"></div>
+    <button class="btn-login" onclick="doReset()" data-i18n="auth.change_password">Zmień hasło</button>
+  </div>
+</div>
+
+
+<aside id="projects-panel">
+  <div class="panel-header project-panel-header">
+    <h3><span id="folder-path-header" data-i18n="projects.title">Projekty</span></h3>
+    <button class="icon-btn" onclick="document.getElementById('projects-panel').classList.toggle('collapsed')" data-i18n-title="projects.panel_toggle" title="Zwiń/rozwiń panel">
+      <img src="img/toolbar/sidebar.png" alt="">
+    </button>
+  </div>
+
+  <div class="project-panel-actions">
+    <button id="desktop-new" class="project-action project-action-new" type="button"><span data-i18n="projects.new">＋ Nowy projekt</span></button>
+    <button id="desktop-open" class="project-action" type="button"><span data-i18n="projects.open_file">Otwórz plik…</span></button>
+    <div class="project-save-row">
+      <button id="desktop-save" class="project-action project-action-save" type="button" disabled data-i18n="common.save">Zapisz</button>
+      <button id="desktop-save-as" class="project-action" type="button" disabled data-i18n="common.save_as">Zapisz jako…</button>
+    </div>
+  </div>
+
+  <div class="project-folder-section">
+    <div class="project-folder-heading" data-i18n="projects.folder">Folder projektów</div>
+    <div id="desktop-folder-path" class="project-folder-path" title="" data-i18n="projects.connecting">Łączenie…</div>
+    <button id="desktop-change-folder" class="project-folder-change" type="button" data-i18n="projects.change_folder">Zmień folder…</button>
+  </div>
+
+  <div id="desktop-project-status" class="project-panel-status" data-i18n="projects.connecting_session">Łączenie z lokalną sesją…</div>
+  <nav id="projects-list" aria-label="Pliki projektów" data-i18n-aria-label="projects.files_label"></nav>
+</aside>
+
+<main style="display:flex;flex-direction:column;flex:1;position:relative">
+  <div id="toolbar" style="background:#F4EFD2">
+    <input id="filter-input" data-i18n-placeholder="toolbar.search" placeholder="🔍 Szukaj..." oninput="applyFilter()" style="padding:4px 14px;border:none;border-bottom:2px solid #ddd;background:rgba(255,255,255,0.5);font-size:20px;width:250px;outline:none;border-radius:6px;">
+    <div class="dropdown" style="position:relative;display:inline-block">
+      <button onclick="toggleMenu()" title="Menu" data-i18n-title="toolbar.menu"><img src="img/toolbar/menu.png" style="height:56px"></button>
+      <div id="dropdown-menu" style="display:none;position:absolute;top:100%;left:0;background:#f7f4e1;border:1px solid var(--border);border-radius:8px;padding:8px;z-index:200;min-width:280px;box-shadow:0 4px 12px rgba(0,0,0,0.1)">
+        <button onclick="showHelp()" class="menu-entry-button"><img src="img/toolbar/info.png" class="menu-entry-icon"> <span data-i18n="menu.instructions">Instrukcja</span></button>
+        <button onclick="copyAIInstruction()" class="menu-entry-button"><img src="img/toolbar/info_ai.png" class="menu-entry-icon"> <span data-i18n="menu.copy_ai_instruction">Kopiuj instrukcję dla AI</span></button>
+        <button onclick="printGraph()" class="menu-entry-button"><img src="img/toolbar/druk.png" class="menu-entry-icon"> <span data-i18n="menu.print_graph">Drukuj graf</span></button>
+        <button onclick="exportForAI()" class="menu-entry-button"><img src="img/toolbar/admin.png" class="menu-entry-icon"> <span data-i18n="menu.export_ai">Eksportuj dla AI</span></button>
+        <button onclick="openAIImport()" class="menu-entry-button"><img src="img/toolbar/import_disk.png" class="menu-entry-icon"> <span data-i18n="menu.import_ai">Importuj JSON od AI</span></button>
+        <label class="menu-entry-button">
+          <span data-i18n="app.language">Język</span>
+          <select id="language-select" onchange="setLanguage(this.value)" style="margin-left:auto;padding:4px;border-radius:4px;border:1px solid var(--border);font-size:16px">
+            <option value="pl">Polski</option>
+            <option value="en">English</option>
+          </select>
+        </label>
+        <label style="display:flex;align-items:center;gap:6px;padding:8px;font-size:20px"><img src="img/toolbar/wielkosc_czcionki.png" class="menu-entry-icon"> <span data-i18n="toolbar.font_size">Czcionka:</span>
+          <select id="font-size" onchange="S.font=parseInt(this.value);renderCanvas()" style="padding:2px;border-radius:4px;border:1px solid var(--border);font-size:18px">
+            <option value="90">90%</option><option value="100">100%</option><option value="110">110%</option><option value="120">120%</option><option value="130">130%</option>/option>
+          </select>
+        </label>
+        <button onclick="showAbout()" class="menu-entry-button menu-entry-about"><span data-i18n="menu.about">O programie</span></button>
+      </div>
+    </div>
+    <button onclick="toggleKanban()" title="Tablica" data-i18n-title="toolbar.kanban"><img src="img/toolbar/tablica.png" style="height:56px"></button>
+    <button onclick="toggleLabels()" title="Etykiety" data-i18n-title="toolbar.labels"><img src="img/toolbar/etykieta.png" style="height:56px"></button>
+    <button onclick="toggleDarkMode()" title="Motyw" data-i18n-title="toolbar.theme"><img src="img/toolbar/motyw.png" style="height:56px"></button>
+    <img class="toolbar-brand" src="img/kicia-logo.jpeg" alt="Kicia Graf Local" draggable="false">
+    
+    <span class="spacer"></span>
+    <span id="zoom-row" style="display:flex;align-items:center;gap:4px">
+      <button onclick="setZoom(Math.max(0.25, S.zoom-0.25))" title="Oddal" data-i18n-title="toolbar.zoom_out" style="border:none;background:transparent;cursor:pointer;transition:filter 0.15s" onmouseover="this.style.filter='brightness(0.88)'" onmouseout="this.style.filter='none'"><img src="img/toolbar/minus.png" style="height:56px;transform:rotate(180deg)"></button>
+      <span id="zoom-label" style="font-size:22px;min-width:60px;text-align:center;font-weight:600">100%</span>
+      <button onclick="setZoom(Math.min(2, S.zoom+0.25))" title="Przybliż" data-i18n-title="toolbar.zoom_in" style="border:none;background:transparent;cursor:pointer;transition:filter 0.15s" onmouseover="this.style.filter='brightness(0.88)'" onmouseout="this.style.filter='none'"><img src="img/toolbar/plus.png" style="height:56px"></button>
+    
+    
+    
+    <button onclick="logout()" title="Wyloguj" data-i18n-title="toolbar.logout"><img src="img/toolbar/exit.png" style="height:56px"></button>
+  </div>
+  <div id="breadcrumb" style="display:none;padding:8px 14px;background:var(--surface);border-bottom:1px solid var(--border);font-size:20px"></div>
+  
+  <div id="canvas-wrap"><div id="canvas"></div></div>
+  
+    <div id="kanban-view">
+    <div class="kanban-header" style="background:#f7f4e1;padding:0 4px;height:62px;display:flex;align-items:center;gap:2px">
+      <button onclick="toggleKanban()" title="Powrót" data-i18n-title="kanban.back" style="background:transparent;border:none;padding:2px;cursor:pointer"><img src="img/toolbar/strzałka_lewo.png" style="height:56px"></button>
+      <h2 style="display:flex;align-items:center;gap:8px;font-size:22px;margin:0 10px"><img src="img/toolbar/tablica.png" style="height:56px"> <span data-i18n="kanban.title">Tablica</span></h2>
+      <span class="spacer"></span>
+      <span style="font-size:20px;color:var(--text2)" data-i18n="kanban.drag_modules">Przeciągaj moduły</span>
+      <span class="spacer"></span>
+      <button onclick="printKanban()" title="Drukuj" data-i18n-title="kanban.print" style="background:transparent;border:none;padding:2px;cursor:pointer"><img src="img/toolbar/druk.png" style="height:56px"></button>
+      <button onclick="downloadKanban()" title="Pobierz" data-i18n-title="kanban.download" style="background:transparent;border:none;padding:2px;cursor:pointer"><img src="img/toolbar/disc.png" style="height:56px"></button>
+    </div>
+    <div id="kanban-breadcrumb" style="padding:8px 16px;background:var(--surface);border-bottom:1px solid var(--border);font-size:20px;display:none"></div>
+    <div class="kanban-columns" id="kanban-columns"></div>
+  </div>
+  
+  <div id="doc-view">
+    <div class="dv-header">
+      <button onclick="closeDoc()" data-i18n="doc.back_to_graph">← Powrót do grafu</button>
+      <h2 id="doc-module-title">Moduł</h2>
+      <span id="doc-status" class="doc-status-pill"></span>
+      <span class="spacer"></span>
+      <span id="doc-save-state" class="doc-save-state" data-i18n="common.ready">Gotowe</span>
+    </div>
+    <div class="dv-body">
+      <div>
+        <div class="section-title" style="background:#C9D9F2;padding:8px 14px;border-radius:8px 8px 0 0;margin-bottom:0;"><span data-i18n="doc.technical_description">📋 Opis techniczny</span></div>
+        <div style="background:#F5F8FC;border:1.5px solid var(--border);border-top:none;border-radius:0 0 8px 8px;padding:8px;">
+          <div class="entry-list" id="doc-desc-entries"></div>
+          <div class="entry-input-row">
+            <textarea id="doc-desc-input" data-i18n-placeholder="doc.add_description" placeholder="Dodaj opis..." rows="3"></textarea>
+            <button class="doc-btn" style="background:#c9d9f2" onclick="addDescEntry();saveDoc()" data-i18n="doc.add">➕ Dodaj</button>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="section-title" style="background:#F6E7B8;padding:8px 14px;border-radius:8px 8px 0 0;margin-bottom:0;"><span data-i18n="doc.change_log">📝 Dziennik zmian</span></div>
+        <div style="background:#FFFDF5;border:1.5px solid var(--border);border-top:none;border-radius:0 0 8px 8px;padding:8px;">
+          <div class="entry-list" id="doc-entries"></div>
+          <div class="entry-input-row">
+            <textarea id="doc-new-entry" data-i18n-placeholder="doc.new_entry" placeholder="Nowy wpis..." rows="2"></textarea>
+            <button class="doc-btn" style="background:#f6e7b8" onclick="addDocEntry();saveDoc()" data-i18n="doc.add">➕ Dodaj</button>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="section-title" style="background:#CFE8D6;padding:8px 14px;border-radius:8px 8px 0 0;margin-bottom:0;"><span data-i18n="doc.files">📎 Pliki</span></div>
+        <div style="background:#FAFFFA;border:1.5px solid var(--border);border-top:none;border-radius:0 0 8px 8px;padding:12px;box-sizing:border-box">
+          <div id="doc-files"></div>
+      <div class="doc-file-picker-row">
+        <input id="doc-filename" data-i18n-placeholder="doc.filename" placeholder="Nazwa pliku">
+        <button type="button" class="doc-btn" onclick="chooseAttachmentFileLocal()" data-i18n="doc.choose_file">📎 Plik</button>
+        <input type="file" id="doc-file-input" style="position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0;">
+      </div>
+      <textarea id="doc-filecontent" data-i18n-placeholder="doc.paste_code" placeholder="Wklej kod..." style="margin-left:0;display:block;width:100%;min-height:100px;padding:10px;border-radius:8px;border:1px solid var(--border);margin-top:4px;font-family:monospace;font-size:20px;"></textarea>
+      <button type="button" title="Zapisuje wpisany tekst jako plik tekstowy w dokumentacji modułu." data-i18n-title="doc.save_code_title" style="background:var(--green); min-width:120px; height:40px; border:none; border-radius:8px; cursor:pointer; font-weight:600; font-size:13px; display:inline-flex; align-items:center; justify-content:center; gap:6px; margin-top:8px;" onclick="addDocFile()" data-i18n="doc.save_code">Zapisz kod</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<aside id="sidebar">
+  <div class="panel-header" style="padding:0;display:flex;align-items:center;min-height:62px"><button class="icon-btn" onclick="toggleSidebar()" style="width:62px!important;height:62px!important;min-width:62px;min-height:62px;display:flex;align-items:center;justify-content:center;border:none;background:transparent;cursor:pointer;transition:filter 0.15s;flex-shrink:0;border-radius:0;padding:0" onmouseover="this.style.filter='brightness(0.88)'" onmouseout="this.style.filter='none'"><img src="img/toolbar/sidebar.png" style="height:48px;width:48px"></button><h3 style="flex:1;text-align:right;font-size:22px;padding-right:12px" data-i18n="sidebar.module">📋 Moduł</h3></div>
+  <div class="panel-content">
+    <p id="sidebar-placeholder" style="color:var(--text2);text-align:center;margin-top:40px" data-i18n="sidebar.click_module">Kliknij moduł</p>
+    <div id="module-form" style="display:none;flex-direction:column;gap:12px">
+      <label data-i18n="sidebar.title_description">Tytuł i opis (pierwsza linia = nazwa modułu):</label>
+      <textarea id="f-title" rows="5" data-i18n-placeholder="sidebar.module_title_placeholder" placeholder="🎯 Tytuł modułu (pierwsza linia)&#10;Opis, struktura, punkty..." style="width:100%;padding:10px;border-radius:10px;border:1.5px solid var(--border);font-size:20px;line-height:1.5;background:linear-gradient(to bottom, #ffffff 2em, var(--bg) 2em);resize:vertical;font-family:system-ui,sans-serif;margin-bottom:8px" onchange="saveTitle()"></textarea><button onclick="saveTitle()" data-i18n="sidebar.save" style="width:100%;padding:10px;border-radius:8px;border:none;background:var(--green);cursor:pointer;font-size:14px;font-weight:600">💾 Zapisz</button>
+      <div class="status-row" id="f-status"></div>
+      <button class="btn-danger" onclick="deleteModule()" data-i18n="sidebar.delete_module">🗑 Usuń moduł</button>
+      <hr>
+      <button onclick="openDoc()" data-i18n="sidebar.documentation" style="background:var(--blue);border:none;padding:12px;border-radius:10px;font-size:15px;font-weight:600;cursor:pointer;width:100%">📄 Dokumentacja →</button>
+    </div>
+  </div>
+</aside>
+
+
+<div id="ai-import-overlay" class="ai-import-overlay" hidden
+     role="dialog" aria-modal="true" aria-labelledby="ai-import-title">
+  <div class="ai-import-box">
+    <div class="ai-import-title" id="ai-import-title" data-i18n="import.title">Wczytaj JSON od AI</div>
+    <p class="ai-import-description" data-i18n="import.description">Wklej kompletny natywny JSON projektu Kicia Graf. Najpierw sprawdzimy jego strukturę i pokażemy ewentualne ostrzeżenia.</p>
+    <textarea id="ai-import-json" spellcheck="false"
+      data-i18n-placeholder="import.placeholder" placeholder='Wklej tutaj JSON projektu {"format":"kicia-graf", ...}'></textarea>
+    <div id="ai-import-report" class="ai-import-report" hidden aria-live="polite"></div>
+    <div class="ai-import-footer">
+      <button type="button" onclick="closeAIImport()" data-i18n="import.cancel">Anuluj</button>
+      <button type="button" id="ai-import-preview" onclick="previewAIImport()" data-i18n="import.validate">Sprawdź JSON</button>
+      <button type="button" id="ai-import-confirm" onclick="confirmAIImport()" disabled data-i18n="import.save_open">Zapisz i otwórz projekt</button>
+    </div>
+  </div>
+</div>
+
+<div id="kicia-message-overlay" class="kicia-message-overlay" hidden
+     role="alertdialog" aria-modal="true" aria-labelledby="kicia-message-title">
+  <div class="kicia-message-box">
+    <div class="kicia-message-title" id="kicia-message-title" data-i18n="dialog.title">Kicia Graf</div>
+    <div class="kicia-message-text" id="kicia-message-text"></div>
+    <div class="kicia-message-footer">
+      <button type="button" id="kicia-close-no" onclick="closeKiciaMessage()" data-i18n="common.no">Nie</button>
+      <button type="button" id="kicia-close-yes" onclick="confirmCloseKicia()" data-i18n="common.yes">Tak</button>
+    </div>
+  </div>
+</div>
+
+<div id="module-delete-confirm-overlay"
+     class="kicia-message-overlay module-delete-overlay" hidden
+     role="alertdialog" aria-modal="true"
+     aria-labelledby="module-delete-confirm-title"
+     aria-describedby="module-delete-confirm-text">
+  <div class="kicia-message-box">
+    <div class="kicia-message-title" id="module-delete-confirm-title"
+         data-i18n="module.delete_title">Usuwanie modułu</div>
+    <div class="kicia-message-text" id="module-delete-confirm-text"
+         data-i18n="module.delete_message">
+      Usunąć zaznaczony moduł wraz ze wszystkimi modułami potomnymi?
+      Tej operacji nie można cofnąć.
+    </div>
+    <div class="kicia-message-footer">
+      <button type="button" id="module-delete-cancel"
+              data-i18n="common.cancel">Anuluj</button>
+      <button type="button" id="module-delete-accept"
+              data-i18n="common.delete">Usuń</button>
+    </div>
+  </div>
+</div>
+
+<div id="about-overlay" class="about-overlay" hidden
+     role="dialog" aria-modal="true" aria-labelledby="about-title">
+  <div class="about-box">
+    <div class="about-brand">
+      <img src="img/kicia-logo.jpeg" alt="Kicia Graf Local">
+    </div>
+    <header class="about-header">
+      <div>
+        <strong id="about-title" data-i18n="about.title">Kicia Graf Local</strong>
+        <span data-i18n="about.subtitle">Proste narzędzie do planowania i organizowania projektów.</span>
+      </div>
+      <button type="button" onclick="closeAbout()"
+              data-i18n="about.close" data-i18n-aria-label="about.close">Zamknij</button>
+    </header>
+
+    <main class="about-content">
+      <section>
+        <h3 data-i18n="about.origin_title">Skąd pomysł?</h3>
+        <p data-i18n="about.origin_p1"></p>
+        <p data-i18n="about.origin_p2"></p>
+      </section>
+
+      <section>
+        <h3 data-i18n="about.desktop_title">Dlaczego powstała wersja desktopowa?</h3>
+        <p data-i18n="about.desktop_p1"></p>
+        <p data-i18n="about.desktop_p2"></p>
+      </section>
+
+      <section>
+        <h3 data-i18n="about.creation_title">Jak powstawała?</h3>
+        <p data-i18n="about.creation_p1"></p>
+      </section>
+
+      <section>
+        <h3 data-i18n="about.contact_title">Projekt i kontakt</h3>
+        <p><span data-i18n="about.github_label">GitHub:</span>
+          <a href="https://github.com/sand-clown" target="_blank" rel="noopener noreferrer">github.com/sand-clown</a>
+        </p>
+        <p><span data-i18n="about.email_label">Kontakt:</span>
+          <a href="mailto:sand-clown@niebieskiekran.pl">sand-clown@niebieskiekran.pl</a>
+        </p>
+      </section>
+    </main>
+
+    <footer class="about-footer" data-i18n="about.footer"></footer>
+  </div>
+</div>
+
+<div id="help-overlay" class="help-overlay" hidden
+     role="dialog" aria-modal="true" aria-labelledby="help-title">
+  <div class="help-box">
+    <div class="help-header">
+      <strong id="help-title" data-i18n="help.title">Kicia Graf Local — Instrukcja</strong>
+      <button type="button" onclick="closeHelp()" aria-label="Zamknij instrukcję" data-i18n-aria-label="help.close_label" data-i18n="help.close">Zamknij ✕</button>
+    </div>
+    <iframe id="help-frame" title="Instrukcja Kicia Graf Local" data-i18n-title="help.frame_title"></iframe>
+  </div>
+</div>
+
+<script src="js/bootstrap.js"></script>
+</body>
+</html>

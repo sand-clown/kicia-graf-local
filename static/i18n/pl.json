@@ -1,0 +1,178 @@
+{
+  "app": {
+    "name": "Kicia Graf",
+    "language": "Język",
+    "languages": {
+      "pl": "Polski",
+      "en": "English"
+    }
+  },
+  "common": {
+    "yes": "Tak",
+    "no": "Nie",
+    "cancel": "Anuluj",
+    "close": "Zamknij",
+    "save": "Zapisz",
+    "save_as": "Zapisz jako…",
+    "open": "Otwórz",
+    "delete": "Usuń",
+    "add": "Dodaj",
+    "ready": "Gotowe",
+    "empty": "Pusto",
+    "unknown": "Nieokreślony",
+    "error": "Błąd"
+  },
+  "menu": {
+    "instructions": "Instrukcja",
+    "copy_ai_instruction": "Kopiuj instrukcję dla AI",
+    "print_graph": "Drukuj graf",
+    "export_ai": "Eksportuj dla AI",
+    "import_ai": "Importuj JSON od AI",
+    "about": "O programie"
+  },
+  "projects": {
+    "title": "Projekty",
+    "new": "Nowy projekt",
+    "open_file": "Otwórz plik…",
+    "folder": "Folder projektów",
+    "change_folder": "Zmień folder…",
+    "search": "Szukaj...",
+    "main_folder": "Główny",
+    "panel_toggle": "Zwiń/rozwiń panel",
+    "connecting": "Łączenie…",
+    "connecting_session": "Łączenie z lokalną sesją…",
+    "files_label": "Pliki projektów"
+  },
+  "status": {
+    "red": "Do zrobienia",
+    "yellow": "W trakcie",
+    "blue": "Gotowe",
+    "green": "Przetestowane",
+    "gray": "Nieaktywne",
+    "brown": "Do weryfikacji",
+    "purple": "Eksperymentalne",
+    "white": "Koncepcyjne",
+    "orange": "Uszkodzone",
+    "label": "Status"
+  },
+  "about": {
+    "title": "Kicia Graf Local",
+    "subtitle": "Proste narzędzie do planowania i organizowania projektów.",
+    "close": "Zamknij",
+    "origin_title": "Skąd pomysł?",
+    "origin_p1": "Kicia Graf powstała pierwotnie jako niewielkie narzędzie wspomagające projektowanie oprogramowania. Miała ułatwiać rozplanowywanie projektów, porządkowanie pomysłów oraz przechowywanie dokumentacji, fragmentów kodu i grafik w jednym miejscu.",
+    "origin_p2": "Z czasem okazało się, że jej zastosowanie jest znacznie szersze. Można w niej zaplanować zarówno projekt informatyczny, jak i budowę budy dla psa, remont, własne przedsięwzięcie czy dowolny pomysł wymagający uporządkowania.",
+    "desktop_title": "Dlaczego powstała wersja desktopowa?",
+    "desktop_p1": "Lubię prostotę tego narzędzia i jego przyjazny dla oka interfejs. Dlatego postanowiłem przenieść je z wersji sieciowej do samodzielnej aplikacji desktopowej, którą będzie można udostępnić bezpłatnie wszystkim zainteresowanym.",
+    "desktop_p2": "Mam nadzieję, że Kicia Graf przyda się również komuś innemu.",
+    "creation_title": "Jak powstawała?",
+    "creation_p1": "Pierwsza wersja powstała przy wsparciu lokalnego modelu Gemma 4 26B oraz DeepSeek. Przeniesienie do wersji desktopowej, lokalizacja, poprawki i końcowe dopracowanie aplikacji realizowane są przy wsparciu ChatGPT.",
+    "contact_title": "Projekt i kontakt",
+    "github_label": "GitHub:",
+    "email_label": "Kontakt:",
+    "footer": "Kicia Graf Local · Darmowy projekt Open Source · Copyright © 2026 sand-clown · Licencja MIT"
+  },
+  "auth": {
+    "login_title": "🔐 KiciaGraf",
+    "username": "Login",
+    "password": "Hasło",
+    "company_login": "🏢 Logowanie firmowe (wspólne pliki)",
+    "login": "Zaloguj",
+    "create_account": "Załóż konto",
+    "register_title": "📝 Nowe konto",
+    "register": "Zarejestruj",
+    "back": "← Powrót",
+    "reset_title": "🔑 Nowe hasło",
+    "old_password": "Stare hasło",
+    "new_password": "Nowe hasło",
+    "change_password": "Zmień hasło"
+  },
+  "toolbar": {
+    "menu": "Menu",
+    "search": "🔍 Szukaj...",
+    "font_size": "Czcionka:",
+    "kanban": "Tablica",
+    "labels": "Etykiety",
+    "theme": "Motyw",
+    "zoom_out": "Oddal",
+    "zoom_in": "Przybliż",
+    "logout": "Wyloguj"
+  },
+  "kanban": {
+    "back": "Powrót",
+    "title": "Tablica",
+    "drag_modules": "Przeciągaj moduły",
+    "print": "Drukuj",
+    "download": "Pobierz"
+  },
+  "doc": {
+    "back_to_graph": "← Powrót do grafu",
+    "module": "Moduł",
+    "technical_description": "📋 Opis techniczny",
+    "change_log": "📝 Dziennik zmian",
+    "files": "📎 Pliki",
+    "add_description": "Dodaj opis...",
+    "new_entry": "Nowy wpis...",
+    "add": "➕ Dodaj",
+    "filename": "Nazwa pliku",
+    "choose_file": "📎 Plik",
+    "paste_code": "Wklej kod...",
+    "save_code": "Zapisz kod",
+    "save_code_title": "Zapisuje wpisany tekst jako plik tekstowy w dokumentacji modułu.",
+    "saving": "Zapisywanie…",
+    "saved": "✓ Zapisano",
+    "save_error": "⚠ Błąd zapisu"
+  },
+  "sidebar": {
+    "module": "📋 Moduł",
+    "click_module": "Kliknij moduł",
+    "title_description": "Tytuł i opis (pierwsza linia = nazwa modułu):",
+    "module_title_placeholder": "🎯 Tytuł modułu (pierwsza linia)\nOpis, struktura, punkty...",
+    "save": "💾 Zapisz",
+    "delete_module": "🗑 Usuń moduł",
+    "documentation": "📄 Dokumentacja →"
+  },
+  "import": {
+    "title": "Wczytaj JSON od AI",
+    "description": "Wklej kompletny natywny JSON projektu Kicia Graf. Najpierw sprawdzimy jego strukturę i pokażemy ewentualne ostrzeżenia.",
+    "placeholder": "Wklej tutaj JSON projektu {\"format\":\"kicia-graf\", ...}",
+    "cancel": "Anuluj",
+    "validate": "Sprawdź JSON",
+    "save_open": "Zapisz i otwórz projekt"
+  },
+  "dialog": {
+    "title": "Kicia Graf"
+  },
+  "help": {
+    "title": "Kicia Graf Local — Instrukcja",
+    "close": "Zamknij ✕",
+    "close_label": "Zamknij instrukcję",
+    "frame_title": "Instrukcja Kicia Graf Local"
+  },
+  "meta": {
+    "output_language": "Polish"
+  },
+  "module": {
+    "default_name": "Nowy",
+    "delete_title": "Usuwanie modułu",
+    "delete_message": "Usunąć zaznaczony moduł wraz ze wszystkimi modułami potomnymi? Tej operacji nie można cofnąć."
+  },
+  "minimap": {
+    "toggle_hint": "Przeciągnij, aby przesunąć | Kliknij, aby ukryć"
+  },
+  "ai_instruction": {
+    "title": "Instrukcja dla AI",
+    "copied": "Instrukcja dla AI skopiowana. Wklej ją do rozmowy z modelem, a następnie opisz projekt.",
+    "copy_failed": "Nie udało się skopiować instrukcji. Pełna treść znajduje się w konsoli."
+  },
+  "export": {
+    "title": "JSON dla AI",
+    "error_title": "Eksport JSON",
+    "invalid_project": "Nie można wyeksportować projektu: brak poprawnego projektu Kicia Graf.",
+    "copied": "Natywny JSON projektu skopiowany do schowka.",
+    "modules": "Moduły",
+    "connections": "Połączenia",
+    "attachments": "Załączniki",
+    "copy_failed": "Nie udało się skopiować JSON. Pełny obiekt został wyświetlony w konsoli."
+  }
+}

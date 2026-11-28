@@ -1,0 +1,178 @@
+{
+  "app": {
+    "name": "Kicia Graf",
+    "language": "Language",
+    "languages": {
+      "pl": "Polski",
+      "en": "English"
+    }
+  },
+  "common": {
+    "yes": "Yes",
+    "no": "No",
+    "cancel": "Cancel",
+    "close": "Close",
+    "save": "Save",
+    "save_as": "Save as…",
+    "open": "Open",
+    "delete": "Delete",
+    "add": "Add",
+    "ready": "Ready",
+    "empty": "Empty",
+    "unknown": "Unknown",
+    "error": "Error"
+  },
+  "menu": {
+    "instructions": "Instructions",
+    "copy_ai_instruction": "Copy AI instructions",
+    "print_graph": "Print graph",
+    "export_ai": "Export for AI",
+    "import_ai": "Import JSON from AI",
+    "about": "About"
+  },
+  "projects": {
+    "title": "Projects",
+    "new": "New project",
+    "open_file": "Open file…",
+    "folder": "Projects folder",
+    "change_folder": "Change folder…",
+    "search": "Search...",
+    "main_folder": "Main",
+    "panel_toggle": "Collapse/expand panel",
+    "connecting": "Connecting…",
+    "connecting_session": "Connecting to local session…",
+    "files_label": "Project files"
+  },
+  "status": {
+    "red": "To do",
+    "yellow": "In progress",
+    "blue": "Done",
+    "green": "Tested",
+    "gray": "Inactive",
+    "brown": "Needs verification",
+    "purple": "Experimental",
+    "white": "Conceptual",
+    "orange": "Broken",
+    "label": "Status"
+  },
+  "about": {
+    "title": "Kicia Graf Local",
+    "subtitle": "A simple tool for planning and organizing projects.",
+    "close": "Close",
+    "origin_title": "How it started",
+    "origin_p1": "Kicia Graf originally began as a small tool to support software design. Its purpose was to make it easier to plan projects, organize ideas, and keep documentation, code snippets, and graphics together in one place.",
+    "origin_p2": "Over time, it became clear that the tool could be used for much more. You can plan a software project, build a dog house, organize a renovation, manage a personal venture, or structure just about any idea that needs a little order.",
+    "desktop_title": "Why a desktop version?",
+    "desktop_p1": "I like this tool's simplicity and its pleasant, easy-on-the-eyes interface. That's why I decided to turn the web-based version into a standalone desktop application that I hope to make freely available to anyone who might find it useful.",
+    "desktop_p2": "I hope Kicia Graf will be useful to others, too.",
+    "creation_title": "How it was made",
+    "creation_p1": "The first version was created with the help of the local Gemma 4 26B model and DeepSeek. The move to desktop, localization, fixes, and final refinements are being carried out with the assistance of ChatGPT.",
+    "contact_title": "Project and contact",
+    "github_label": "GitHub:",
+    "email_label": "Contact:",
+    "footer": "Kicia Graf Local · Free Open Source project · Copyright © 2026 sand-clown · MIT License"
+  },
+  "auth": {
+    "login_title": "🔐 KiciaGraf",
+    "username": "Username",
+    "password": "Password",
+    "company_login": "🏢 Company login (shared files)",
+    "login": "Log in",
+    "create_account": "Create account",
+    "register_title": "📝 New account",
+    "register": "Register",
+    "back": "← Back",
+    "reset_title": "🔑 New password",
+    "old_password": "Old password",
+    "new_password": "New password",
+    "change_password": "Change password"
+  },
+  "toolbar": {
+    "menu": "Menu",
+    "search": "🔍 Search...",
+    "font_size": "Font size:",
+    "kanban": "Kanban",
+    "labels": "Labels",
+    "theme": "Theme",
+    "zoom_out": "Zoom out",
+    "zoom_in": "Zoom in",
+    "logout": "Log out"
+  },
+  "kanban": {
+    "back": "Back",
+    "title": "Kanban",
+    "drag_modules": "Drag modules",
+    "print": "Print",
+    "download": "Download"
+  },
+  "doc": {
+    "back_to_graph": "← Back to graph",
+    "module": "Module",
+    "technical_description": "📋 Technical description",
+    "change_log": "📝 Change log",
+    "files": "📎 Files",
+    "add_description": "Add description...",
+    "new_entry": "New entry...",
+    "add": "➕ Add",
+    "filename": "File name",
+    "choose_file": "📎 File",
+    "paste_code": "Paste code...",
+    "save_code": "Save code",
+    "save_code_title": "Saves the entered text as a text file in the module documentation.",
+    "saving": "Saving…",
+    "saved": "✓ Saved",
+    "save_error": "⚠ Save error"
+  },
+  "sidebar": {
+    "module": "📋 Module",
+    "click_module": "Select a module",
+    "title_description": "Title and description (first line = module name):",
+    "module_title_placeholder": "🎯 Module title (first line)\nDescription, structure, points...",
+    "save": "💾 Save",
+    "delete_module": "🗑 Delete module",
+    "documentation": "📄 Documentation →"
+  },
+  "import": {
+    "title": "Load JSON from AI",
+    "description": "Paste the complete native JSON of a Kicia Graf project. We will first validate its structure and show any warnings.",
+    "placeholder": "Paste the project JSON here {\"format\":\"kicia-graf\", ...}",
+    "cancel": "Cancel",
+    "validate": "Validate JSON",
+    "save_open": "Save and open project"
+  },
+  "dialog": {
+    "title": "Kicia Graf"
+  },
+  "help": {
+    "title": "Kicia Graf Local — Instructions",
+    "close": "Close ✕",
+    "close_label": "Close instructions",
+    "frame_title": "Kicia Graf Local instructions"
+  },
+  "meta": {
+    "output_language": "English"
+  },
+  "module": {
+    "default_name": "New",
+    "delete_title": "Delete module",
+    "delete_message": "Delete the selected module and all its descendants? This action cannot be undone."
+  },
+  "minimap": {
+    "toggle_hint": "Drag to move | Click to hide"
+  },
+  "ai_instruction": {
+    "title": "AI instructions",
+    "copied": "AI instructions copied. Paste them into your conversation with the model, then describe your project.",
+    "copy_failed": "Could not copy the instructions. The full text is available in the console."
+  },
+  "export": {
+    "title": "JSON for AI",
+    "error_title": "JSON export",
+    "invalid_project": "Cannot export the project: no valid Kicia Graf project is available.",
+    "copied": "Native project JSON copied to the clipboard.",
+    "modules": "Modules",
+    "connections": "Connections",
+    "attachments": "Attachments",
+    "copy_failed": "Could not copy the JSON. The full object has been displayed in the console."
+  }
+}

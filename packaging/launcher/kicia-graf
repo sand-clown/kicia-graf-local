@@ -1,0 +1,5 @@
+#!/bin/sh
+set -eu
+
+cd /opt/kicia-graf
+exec /usr/bin/python3 -m app "$@"

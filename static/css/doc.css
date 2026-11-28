@@ -1,0 +1,401 @@
+#doc-view { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: var(--bg); z-index: 100; display: none; flex-direction: column; overflow-y: auto; }
+#doc-view.active { display: flex; }
+#doc-view .dv-header { padding: 14px 20px; background: var(--surface); border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 12px; position: sticky; top: 0; z-index: 5; }
+#doc-view .dv-header button { padding: 8px 14px; border-radius: 8px; border: 1.5px solid var(--border); background: var(--bg); cursor: pointer; font-size: 16px; font-weight: 600; }
+#doc-view .dv-header h2 { margin: 0; font-size: 20px; font-weight: 600; }
+#doc-view .dv-header .doc-status-pill { padding: 5px 10px; border-radius: 999px; background: var(--bg); border: 1px solid var(--border); color: var(--text2); font-size: 13px; font-weight: 600; }
+#doc-view .dv-header .doc-save-state { font-size: 13px; font-weight: 600; color: var(--text2); white-space: nowrap; }
+
+#doc-view .dv-body { padding: 20px 40px; max-width: 100%; margin: 0; width: 100%; display: flex; flex-direction: column; gap: 20px; }
+#doc-view h2 { font-size: 24px; }
+.section-title { font-size: 13px; font-weight: 700; color: var(--text); text-transform: uppercase; letter-spacing: 0.5px; }
+.entry-list { display: flex; flex-direction: column; gap: 2px; }
+.entry-item { padding: 10px 14px; border-radius: 6px; display: flex; gap: 10px; align-items: flex-start; font-size: 15px; }
+/* Opis techniczny: niebieski/fiolet */
+#doc-desc-entries .entry-item:nth-child(odd) { background: #C9D9F2; }
+#doc-desc-entries .entry-item:nth-child(even) { background: #D5C4E0; }
+/* Dziennik: żółty/brąz */
+#doc-entries .entry-item:nth-child(odd) { background: #F6E7B8; }
+#doc-entries .entry-item:nth-child(even) { background: #E5D5C0; }
+.entry-date { font-weight: 700; white-space: nowrap; min-width: 45px; color: var(--text2); font-size: 14px; }
+.entry-date.center { text-align: center; width: 100%; font-size: 14px; padding: 6px 0; color: var(--text); }
+.entry-text { flex: 1; white-space: pre-wrap; }
+.entry-del { background: none; border: none; cursor: pointer; font-size: 14px; opacity: 0.4; padding: 2px; }
+.entry-del:hover { opacity: 1; color: #d44; }
+.entry-input-row { display: flex; gap: 8px; margin-top: 4px; }
+.entry-input-row textarea { flex: 1; min-height: 50px; padding: 6px; border-radius: 8px; border: 1.5px solid var(--border); font-size: 14px; font-family: system-ui, sans-serif; resize: vertical; }
+.entry-input-row button { padding: 8px 16px; border-radius: 8px; border: none; cursor: pointer; font-size: 13px; font-weight: 600; background: var(--blue); white-space: nowrap; }
+.file-block { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-bottom: 8px; }
+.file-block .fb-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.file-block pre { background: #1e1e1e; color: #d4d4d4; padding: 14px; border-radius: 8px; overflow-x: auto; font-size: 12px; max-height: 400px; overflow-y: auto; }
+.btn-save-doc { background: var(--green); border: none; padding: 10px 20px; border-radius: 10px; cursor: pointer; font-weight: 700; font-size: 18px; transition: filter 0.15s; }
+.btn-delete-file { background: var(--red); border: none; padding: 4px 8px; border-radius: 4px; cursor: pointer; font-size: 12px; }
+
+/* Ujednolicenie pól w sekcji plików */
+.doc-file-picker-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  position: relative;
+  margin-top: 10px;
+}
+
+.doc-file-picker-row #doc-filename {
+  flex: 1 1 auto;
+  width: auto !important;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  font-size: 13px;
+}
+
+.doc-file-picker-row button {
+  flex: 0 0 87px;
+  width: 87px;
+  height: 40px;
+  min-width: 87px;
+  min-height: 40px;
+  padding: 8px 16px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  background: var(--green);
+}
+
+/* Stała wysokość przycisków w dokumentacji */
+.entry-input-row {
+  align-items: flex-start !important;
+}
+.entry-input-row button {
+  min-height: 40px !important;
+  height: 40px !important;
+  align-self: flex-start !important;
+}
+
+/* Przyciski w sekcji plików – stałe wymiary 87×40 */
+#doc-filename + .doc-btn,
+button[onclick*="addDocFile"] {
+  width: 87px !important;
+  height: 40px !important;
+  min-width: 87px !important;
+  min-height: 40px !important;
+  padding: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+
+/* Własne komunikaty Kicia Graf */
+.kicia-message-overlay[hidden] { display: none !important; }
+.kicia-message-overlay {
+  position: fixed; inset: 0; z-index: 20000;
+  display: flex; align-items: center; justify-content: center;
+  padding: 20px; background: rgba(62, 62, 58, .38);
+}
+.kicia-message-box {
+  width: min(440px, 100%); background: #FFFDF2;
+  color: #3E3E3A; border: 1px solid #D8D2BB;
+  border-radius: 12px; box-shadow: 0 12px 40px rgba(0,0,0,.24);
+  overflow: hidden;
+}
+.kicia-message-title {
+  padding: 16px 20px; font-size: 17px; font-weight: 700;
+  background: #E5D5C0; border-bottom: 1px solid #D8D2BB;
+}
+.kicia-message-text {
+  padding: 20px; font-size: 15px; line-height: 1.5;
+  white-space: pre-wrap; overflow-wrap: anywhere;
+}
+.kicia-message-footer {
+  display: flex; justify-content: center; padding: 12px;
+  border-top: 1px solid #D8D2BB;
+}
+.kicia-message-footer button {
+  min-width: 110px; padding: 9px 18px; border: 0;
+  border-radius: 8px; background: #CFE8D6;
+  color: #3E3E3A; font-size: 14px; font-weight: 600; cursor: pointer;
+}
+
+
+/* Potwierdzenie zamknięcia aplikacji */
+.kicia-confirm-close .kicia-message-box {
+  background: #F6E7B8;
+  border-color: #C6A85A;
+}
+.kicia-confirm-close .kicia-message-footer {
+  justify-content: flex-end;
+  gap: 10px;
+}
+.kicia-confirm-close #kicia-close-no {
+  background: #FFFDF2;
+}
+.kicia-confirm-close #kicia-close-yes {
+  background: #F6E7B8;
+}
+
+/* Import natywnego JSON wygenerowanego przez AI */
+.ai-import-overlay[hidden],
+.ai-import-report[hidden] {
+  display: none !important;
+}
+
+.ai-import-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 21000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(62, 62, 58, .38);
+}
+
+.ai-import-box {
+  display: flex;
+  flex-direction: column;
+  width: min(900px, 100%);
+  max-height: min(850px, 92vh);
+  overflow: hidden;
+  color: var(--text);
+  background: #FFFDF2;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, .3);
+}
+
+.ai-import-title {
+  padding: 18px 22px;
+  font-size: 21px;
+  font-weight: 700;
+  background: #E5D5C0;
+  border-bottom: 1px solid #D8D2BB;
+}
+
+.ai-import-description {
+  margin: 0;
+  padding: 14px 22px;
+  color: #756F61;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.ai-import-box > textarea {
+  display: block;
+  box-sizing: border-box;
+  width: calc(100% - 44px);
+  min-height: 280px;
+  max-height: 48vh;
+  margin: 0 22px 16px;
+  padding: 14px;
+  resize: vertical;
+  color: var(--text);
+  background: #FFFDF2;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  font: 13px/1.5 monospace;
+  tab-size: 2;
+}
+
+.ai-import-box > textarea:focus {
+  outline: 2px solid #C6B477;
+  outline-offset: 1px;
+}
+
+.ai-import-report {
+  max-height: 180px;
+  overflow-y: auto;
+  margin: 0 22px 16px;
+  padding: 14px 16px;
+  background: #FFFDF2;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  font-size: 14px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.ai-import-report.ai-import-error {
+  background: #F3C2C2;
+  border-color: #C77B65;
+}
+
+.ai-import-report.ai-import-warning {
+  background: #F6E7B8;
+  border-color: #C6A85A;
+}
+
+.ai-import-report.ai-import-success {
+  background: #CFE8D6;
+  border-color: #8FB69A;
+}
+
+.ai-import-report ul {
+  margin: 8px 0 0;
+  padding-left: 22px;
+}
+
+.ai-import-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 14px 22px;
+  border-top: 1px solid var(--border);
+}
+
+.ai-import-footer button {
+  min-height: 40px;
+  padding: 9px 16px;
+  color: var(--text);
+  background: #FFFDF2;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ai-import-footer button:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
+
+.ai-import-footer #ai-import-confirm {
+  background: #CFE8D6;
+  border-color: #8FB69A;
+}
+
+@media (max-width: 600px) {
+  .ai-import-overlay {
+    padding: 8px;
+  }
+
+  .ai-import-box {
+    max-height: 96vh;
+  }
+
+  .ai-import-box > textarea {
+    min-height: 220px;
+    width: calc(100% - 24px);
+    margin-right: 12px;
+    margin-left: 12px;
+  }
+
+  .ai-import-title,
+  .ai-import-description {
+    padding-right: 14px;
+    padding-left: 14px;
+  }
+
+  .ai-import-footer {
+    padding: 10px;
+  }
+}
+
+/* Wbudowana instrukcja Kicia Graf Local */
+.help-overlay[hidden] {
+  display: none !important;
+}
+
+.help-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 22000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: rgba(20, 30, 40, .62);
+}
+
+.help-box {
+  display: flex;
+  flex-direction: column;
+  width: min(1100px, 100%);
+  height: min(900px, 94vh);
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, .3);
+}
+
+.help-header {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 20px;
+  color: #3E3E3A;
+  background: #E5D5C0;
+  font-size: 17px;
+}
+
+.help-header button {
+  flex: 0 0 auto;
+  padding: 9px 16px;
+  color: #263445;
+  background: #F6E7B8;
+  border: 0;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.help-header button:hover {
+  background: #FFFDF2;
+}
+
+#help-frame {
+  display: block;
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 0;
+  border: 0;
+  background: #F7F4E1;
+}
+
+@media (max-width: 600px) {
+  .help-overlay {
+    padding: 5px;
+  }
+
+  .help-box {
+    width: 100%;
+    height: 98vh;
+    border-radius: 9px;
+  }
+
+  .help-header {
+    padding: 10px 12px;
+    font-size: 15px;
+  }
+}
+
+
+/* MODULE DELETE CONFIRMATION */
+.module-delete-overlay .kicia-message-footer {
+  justify-content: flex-end;
+  gap: 10px;
+}
+.module-delete-overlay #module-delete-cancel {
+  background: #E8E3D7;
+}
+.module-delete-overlay #module-delete-accept {
+  background: #F2D1CB;
+  color: #49332F;
+}
+.module-delete-overlay #module-delete-accept:hover {
+  background: #E9BDB5;
+}

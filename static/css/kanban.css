@@ -1,0 +1,90 @@
+#kanban-view { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: var(--bg); z-index: 90; display: none; flex-direction: column; overflow: auto; }
+#kanban-view.active { display: flex; }
+#kanban-view .kanban-header { padding: 14px 20px; background: var(--surface); border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 12px; position: sticky; top: 0; z-index: 5; }
+#kanban-view .kanban-columns { display: flex; gap: 16px; padding: 20px; flex: 1; overflow-x: auto; }
+.kanban-col { flex: 1; min-width: 220px; max-width: 300px; background: var(--surface); border-radius: 12px; border: 1px solid var(--border); display: flex; flex-direction: column; }
+.kanban-col-header { padding: 14px 16px; font-weight: 700; font-size: 16px; border-bottom: 1px solid var(--border); text-align: center; border-radius: 12px 12px 0 0; color: #3E3E3A; }
+.kanban-col.red .kanban-col-header { background: #F3C2C2; } .kanban-col.red .kanban-card { overflow: hidden; padding: 2px 8px !important; min-height: 80px; max-height: 160px; overflow: hidden; max-height: 4.5em; overflow: hidden; text-overflow: ellipsis; white-space: normal; word-break: break-word; line-height: 1.5em; background: #FBE8E8; }
+.kanban-col.yellow .kanban-col-header { background: #F6E7B8; } .kanban-col.yellow .kanban-card { overflow: hidden; padding: 2px 8px !important; min-height: 80px; max-height: 160px; overflow: hidden; max-height: 4.5em; overflow: hidden; text-overflow: ellipsis; white-space: normal; word-break: break-word; line-height: 1.5em; background: #FCF5E0; }
+.kanban-col.blue .kanban-col-header { background: #C9D9F2; } .kanban-col.blue .kanban-card { overflow: hidden; padding: 2px 8px !important; min-height: 80px; max-height: 160px; overflow: hidden; max-height: 4.5em; overflow: hidden; text-overflow: ellipsis; white-space: normal; word-break: break-word; line-height: 1.5em; background: #E4EDFA; }
+.kanban-col.green .kanban-col-header { background: #CFE8D6; } .kanban-col.green .kanban-card { overflow: hidden; padding: 2px 8px !important; min-height: 80px; max-height: 160px; overflow: hidden; max-height: 4.5em; overflow: hidden; text-overflow: ellipsis; white-space: normal; word-break: break-word; line-height: 1.5em; background: #E8F5EC; }
+.kanban-col.gray .kanban-col-header { background: #D9D7D2; } .kanban-col.gray .kanban-card { overflow: hidden; padding: 2px 8px !important; min-height: 80px; max-height: 160px; overflow: hidden; max-height: 4.5em; overflow: hidden; text-overflow: ellipsis; white-space: normal; word-break: break-word; line-height: 1.5em; background: #ECEBE8; }
+.kanban-col.brown .kanban-col-header { background: #E5D5C0; } .kanban-col.brown .kanban-card { overflow: hidden; padding: 2px 8px !important; min-height: 80px; max-height: 160px; overflow: hidden; max-height: 4.5em; overflow: hidden; text-overflow: ellipsis; white-space: normal; word-break: break-word; line-height: 1.5em; background: #F2E8DA; }
+.kanban-col.purple .kanban-col-header { background: #D5C4E0; } .kanban-col.purple .kanban-card { overflow: hidden; padding: 2px 8px !important; min-height: 80px; max-height: 160px; overflow: hidden; max-height: 4.5em; overflow: hidden; text-overflow: ellipsis; white-space: normal; word-break: break-word; line-height: 1.5em; background: #ECE3F2; }
+.kanban-col.white .kanban-col-header { background: #FAFAFA; } .kanban-col.white .kanban-card { overflow: hidden; padding: 2px 8px !important; min-height: 80px; max-height: 160px; overflow: hidden; max-height: 4.5em; overflow: hidden; text-overflow: ellipsis; white-space: normal; word-break: break-word; line-height: 1.5em; background: #FFFFFF; }
+.kanban-col.orange .kanban-col-header { background: #F5CFB0; } .kanban-col.orange .kanban-card { overflow: hidden; padding: 2px 8px !important; min-height: 80px; max-height: 160px; overflow: hidden; max-height: 4.5em; overflow: hidden; text-overflow: ellipsis; white-space: normal; word-break: break-word; line-height: 1.5em; background: #FBE8DA; }
+.kanban-col-cards { padding: 10px; display: flex; flex-direction: column; gap: 8px; flex: 1; overflow-y: auto; min-height: 80px; }
+.kanban-card { overflow: hidden; padding: 2px 8px !important; min-height: 80px; max-height: 160px; overflow: hidden; max-height: 4.5em; overflow: hidden; text-overflow: ellipsis; white-space: normal; word-break: break-word; line-height: 1.5em; padding: 14px 16px; border-radius: 8px; cursor: grab; font-size: 15px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); border: 2px solid transparent; color: #3E3E3A; }
+.kanban-card:hover { border-color: var(--text2); }
+.kanban-legend { padding: 16px 20px; background: var(--surface); border-top: 1px solid var(--border); display: flex; flex-wrap: wrap; gap: 14px; align-items: center; font-size: 15px; color: var(--text2); }
+.kanban-legend-item { display: flex; align-items: center; gap: 6px; }
+.kanban-legend-item .dot { width: 14px; height: 14px; border-radius: 4px; border: 1px solid rgba(0,0,0,0.15); }
+
+
+/* Wizualny stan przeciągania kart Kanban */
+.kanban-card.is-dragging {
+  opacity: 0.3;
+  border: 2px dashed var(--text2);
+}
+
+.kanban-drag-preview {
+  opacity: 1 !important;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28) !important;
+  border: 2px solid var(--text2) !important;
+  border-radius: 8px;
+}
+
+/* Oznaczenia dokumentacji i materiałów na kartach Kanban */
+.kanban-doc-indicators {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 9px;
+  padding-top: 7px;
+  border-top: 1px solid rgba(80, 90, 100, 0.18);
+}
+
+.kanban-doc-indicator {
+  max-width: 100%;
+  padding: 3px 7px;
+  border: 1px solid rgba(80, 90, 100, 0.22);
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.58);
+  color: #344454;
+  font-size: 11px;
+  line-height: 1.4;
+  text-align: left;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.kanban-doc-indicator:hover {
+  background: rgba(255, 255, 255, 0.95);
+  border-color: rgba(60, 90, 120, 0.55);
+}
+
+/* Karty z oznaczeniami materiałów muszą pokazywać pełną zawartość */
+.kanban-card {
+  max-height: none;
+  overflow: visible;
+}
+
+/* Nadpisanie ograniczeń wysokości kart we wszystkich kolumnach */
+.kanban-col .kanban-card {
+  max-height: none;
+  overflow: visible;
+}
+
+/* Większe kafelki Kanban z przyciskami dzieci lub dokumentacją */
+.kanban-col .kanban-card:has(button),
+.kanban-col .kanban-card:has(.kanban-doc-indicators) {
+  min-height: 120px;
+  height: auto;
+  max-height: none;
+  flex-shrink: 0;
+  padding: 10px 12px !important;
+  line-height: 1.4;
+  text-overflow: clip;
+  white-space: normal;
+  overflow: visible;
+}

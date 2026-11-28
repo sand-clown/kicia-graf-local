@@ -1,0 +1,11 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Kicia Graf Local
+GenericName=Project Planning Tool
+Comment=Local project planning and organization
+Exec=/usr/bin/kicia-graf
+Icon=kicia-graf
+Terminal=false
+Categories=Office;ProjectManagement;
+StartupNotify=true
