@@ -4,6 +4,20 @@ Kicia Graf Local is a free desktop application for planning and organizing proje
 
 It keeps project structure, descriptions, documentation, code snippets and related files together in one local workspace.
 
+## Screenshots
+
+![Main workspace](screenshots/main-workspace.png)
+
+*The project workspace with its graph and properties panel.*
+
+![Module details](screenshots/module-details.png)
+
+*Module descriptions, change history and attachments.*
+
+![Project view](screenshots/project-view.png)
+
+*Project organization and planning view.*
+
 ## Features
 
 - Create, open, edit and save local `.kic` project files.
@@ -40,9 +54,11 @@ python3 -m app
 
 Use the system Python and distribution packages. A global `pip` installation is not required.
 
-## Installation packages
+## Installation
 
-Installable packages for Ubuntu 26.04 and Debian 13 are planned and are not yet published.
+Download the Debian package for your system from the [latest stable release](https://github.com/sand-clown/kicia-graf-local/releases/latest).
+
+Install it with `sudo apt install ./kicia-graf-local_1.0.0_amd64.deb`.
 
 ## Contributing
 
