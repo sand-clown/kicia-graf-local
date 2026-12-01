@@ -59,6 +59,56 @@ jobs:
           }
           Write-Host "Windows build validation: OK"
 
+      - name: Download WebView2 bootstrapper
+        shell: pwsh
+        run: |
+          $path = "packaging/windows/MicrosoftEdgeWebView2Setup.exe"
+          Invoke-WebRequest `
+            -Uri "https://go.microsoft.com/fwlink/p/?LinkId=2124703" `
+            -OutFile $path
+          $signature = Get-AuthenticodeSignature $path
+          if ($signature.Status -ne "Valid") {
+            throw "Nieprawidłowy podpis bootstrappera WebView2."
+          }
+          if ($signature.SignerCertificate.Subject -notmatch "Microsoft Corporation") {
+            throw "Bootstrapper nie został podpisany przez Microsoft."
+          }
+          Write-Host "WebView2 bootstrapper: podpis Microsoft OK"
+
+      - name: Install NSIS 3.13
+        run: choco install nsis --version=3.13.0 --yes --no-progress
+
+      - name: Build NSIS installer
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path "dist/windows-installer" | Out-Null
+          $command = Get-Command makensis.exe -ErrorAction SilentlyContinue
+          if ($command) {
+            $makensis = $command.Source
+          } else {
+            $makensis = Join-Path ${env:ProgramFiles(x86)} "NSIS/makensis.exe"
+          }
+          if (!(Test-Path $makensis)) {
+            throw "Nie znaleziono makensis.exe."
+          }
+          & $makensis /V3 packaging/windows/installer.nsi
+          if ($LASTEXITCODE -ne 0) {
+            throw "Kompilacja instalatora NSIS nie powiodła się."
+          }
+          $installer = "dist/windows-installer/KiciaGraf-Setup.exe"
+          if (!(Test-Path $installer)) {
+            throw "Nie utworzono KiciaGraf-Setup.exe."
+          }
+          Get-FileHash $installer -Algorithm SHA256
+
+      - name: Upload installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: KiciaGraf-Setup-test
+          path: dist/windows-installer/KiciaGraf-Setup.exe
+          if-no-files-found: error
+          retention-days: 14
+
       - name: Upload portable build
         uses: actions/upload-artifact@v4
         with:

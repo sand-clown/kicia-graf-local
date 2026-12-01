@@ -24,3 +24,4 @@ venv/
 /packaging/windows/kicia-graf.ico
 
 /build/
+/packaging/windows/MicrosoftEdgeWebView2Setup.exe
