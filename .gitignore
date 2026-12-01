@@ -19,3 +19,8 @@ venv/
 .env.*
 *.pem
 *.key
+
+# Generated Windows build assets
+/packaging/windows/kicia-graf.ico
+
+/build/
