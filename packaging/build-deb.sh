@@ -3,7 +3,7 @@ set -eu
 umask 022
 
 REPO_ROOT="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
-VERSION="1.0.2"
+VERSION="1.0.3"
 ARCH="$(dpkg --print-architecture)"
 OUTPUT_DIR="${1:-"$REPO_ROOT/../dist"}"
 OUTPUT_FILE="$OUTPUT_DIR/kicia-graf-local_${VERSION}_${ARCH}.deb"
@@ -43,10 +43,18 @@ for file in \
     docs/deb-installation.md \
     docs/display-compatibility.md \
     docs/display-troubleshooting.md \
-    docs/release-1.0.2.md
+    docs/release-1.0.3.md
 do
     [ -f "$SOURCE_ROOT/$file" ] || {
         echo "Brakuje wymaganego pliku w stagingu: $file" >&2
+        exit 1
+    }
+done
+
+for size in 16 24 32 48 64 128 256; do
+    icon="$SOURCE_ROOT/packaging/icons/hicolor/${size}x${size}/apps/kicia-graf.png"
+    [ -f "$icon" ] || {
+        echo "Brakuje ikony: $icon" >&2
         exit 1
     }
 done
@@ -82,8 +90,14 @@ install -m 0644 \
     "$SOURCE_ROOT/docs/deb-installation.md" \
     "$SOURCE_ROOT/docs/display-compatibility.md" \
     "$SOURCE_ROOT/docs/display-troubleshooting.md" \
-    "$SOURCE_ROOT/docs/release-1.0.2.md" \
+    "$SOURCE_ROOT/docs/release-1.0.3.md" \
     "$PACKAGE/usr/share/doc/kicia-graf-local/"
+
+for size in 16 24 32 48 64 128 256; do
+    install -D -m 0644 \
+        "$SOURCE_ROOT/packaging/icons/hicolor/${size}x${size}/apps/kicia-graf.png" \
+        "$PACKAGE/usr/share/icons/hicolor/${size}x${size}/apps/kicia-graf.png"
+done
 
 cat > "$PACKAGE/DEBIAN/control" <<CONTROL
 Package: kicia-graf-local

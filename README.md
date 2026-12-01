@@ -58,7 +58,7 @@ Use the system Python and distribution packages. A global `pip` installation is 
 
 Download the Debian package for your system from the [latest stable release](https://github.com/sand-clown/kicia-graf-local/releases/latest).
 
-Install it with `sudo apt install ./kicia-graf-local_1.0.2_amd64.deb`.
+Install it with `sudo apt install ./kicia-graf-local_1.0.3_amd64.deb`.
 
 
 ## Display compatibility
