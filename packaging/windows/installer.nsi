@@ -14,7 +14,6 @@ InstallDir "$LOCALAPPDATA\Programs\Kicia Graf"
 InstallDirRegKey HKCU "Software\KiciaGraf" "InstallDir"
 
 RequestExecutionLevel user
-SetShellVarContext current
 SetCompressor /SOLID lzma
 
 VIProductVersion "1.0.3.0"
@@ -69,6 +68,7 @@ FunctionEnd
 
 
 Section "Kicia Graf" SEC_MAIN
+    SetShellVarContext current
     Call DetectWebView2
     Pop $0
 
@@ -125,6 +125,7 @@ SectionEnd
 
 
 Section "Uninstall"
+    SetShellVarContext current
     Delete "$SMPROGRAMS\Kicia Graf\Kicia Graf.lnk"
     RMDir "$SMPROGRAMS\Kicia Graf"
 
