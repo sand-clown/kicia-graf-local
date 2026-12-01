@@ -29,7 +29,7 @@ It keeps project structure, descriptions, documentation, code snippets and relat
 - Print/export the graph and Kanban board to PDF.
 - Local operation without an online account or hosted application backend.
 
-Project files are stored locally. The default projects directory is `~/KiciaGraf`. Application settings are stored in `~/.config/kicia-graf/settings.json`.
+Project files are stored locally. The default projects directory is `~/KiciaGraf`. Application settings are stored under `$XDG_CONFIG_HOME/kicia-graf/` (default: `~/.config/kicia-graf/`). Display compatibility settings are stored separately in `display-settings.json`.
 
 ## Supported platforms
 
@@ -49,7 +49,7 @@ sudo apt install python3-webview
 From the project root directory:
 
 ```bash
-python3 -m app
+python3 -m app.launcher
 ```
 
 Use the system Python and distribution packages. A global `pip` installation is not required.
@@ -58,7 +58,20 @@ Use the system Python and distribution packages. A global `pip` installation is 
 
 Download the Debian package for your system from the [latest stable release](https://github.com/sand-clown/kicia-graf-local/releases/latest).
 
-Install it with `sudo apt install ./kicia-graf-local_1.0.0_amd64.deb`.
+Install it with `sudo apt install ./kicia-graf-local_1.0.2_amd64.deb`.
+
+
+## Display compatibility
+
+Kicia Graf automatically selects a graphics rendering profile based on the
+available display session, GPU and driver information. Unknown configurations
+use standard rendering.
+
+If visual problems occur, close the application and run
+`kicia-graf --display-settings` in a terminal.
+
+The native settings window lets you select another rendering mode.
+See [display troubleshooting](docs/display-troubleshooting.md).
 
 ## Contributing
 

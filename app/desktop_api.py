@@ -3,6 +3,7 @@
 import base64
 import json
 import mimetypes
+import os
 import re
 import threading
 from pathlib import Path
@@ -43,8 +44,11 @@ class DesktopAPI:
         self._session = session or ProjectSession()
         self._window = window
 
+        config_home = Path(
+            os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config")
+        ).expanduser()
         self._settings_path = Path(
-            settings_path or Path.home() / ".config" / "kicia-graf" / "settings.json"
+            settings_path or config_home / "kicia-graf" / "settings.json"
         ).expanduser()
         self._default_projects_dir = Path(
             default_projects_dir or Path.home() / "KiciaGraf"
