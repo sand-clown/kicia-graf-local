@@ -91,7 +91,7 @@ jobs:
           if (!(Test-Path $makensis)) {
             throw "Nie znaleziono makensis.exe."
           }
-          & $makensis /V3 packaging/windows/installer.nsi
+          & $makensis /NOCD /V3 packaging/windows/installer.nsi
           if ($LASTEXITCODE -ne 0) {
             throw "Kompilacja instalatora NSIS nie powiodła się."
           }
