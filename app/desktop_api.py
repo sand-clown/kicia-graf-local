@@ -223,6 +223,8 @@ class DesktopAPI:
                 self._project_folder.glob("*.kic"),
                 key=lambda item: item.name.casefold(),
             ):
+                if path.suffix != ".kic":
+                    continue
                 if not path.is_file():
                     continue
 

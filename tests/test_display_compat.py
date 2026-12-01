@@ -92,8 +92,9 @@ class DisplayCompatibilityTests(unittest.TestCase):
         path = self.root / "config" / "display-settings.json"
         save_settings(path, {"display_mode": "no-dmabuf"})
         self.assertEqual(load_settings(path)["display_mode"], "no-dmabuf")
-        self.assertEqual(path.stat().st_mode & 0o777, 0o600)
-        self.assertEqual(path.parent.stat().st_mode & 0o777, 0o700)
+        if os.name == "posix":
+            self.assertEqual(path.stat().st_mode & 0o777, 0o600)
+            self.assertEqual(path.parent.stat().st_mode & 0o777, 0o700)
 
     def test_existing_settings_directory_permissions_are_preserved(self):
         directory = self.root / "existing-config" / "kicia-graf"
@@ -103,8 +104,10 @@ class DisplayCompatibilityTests(unittest.TestCase):
 
         save_settings(path, {"display_mode": "standard"})
 
-        self.assertEqual(directory.stat().st_mode & 0o777, 0o755)
-        self.assertEqual(path.stat().st_mode & 0o777, 0o600)
+        self.assertEqual(load_settings(path)["display_mode"], "standard")
+        if os.name == "posix":
+            self.assertEqual(directory.stat().st_mode & 0o777, 0o755)
+            self.assertEqual(path.stat().st_mode & 0o777, 0o600)
 
     def test_invalid_mode_cannot_be_saved(self):
         with self.assertRaises(ValueError):

@@ -1,3 +1,4 @@
+import os
 import unittest
 from pathlib import Path, PureWindowsPath
 
@@ -9,6 +10,7 @@ from app.platforms.paths import (
 
 class PlatformPathsTests(unittest.TestCase):
 
+    @unittest.skipUnless(os.name == "posix", "Test ścieżek Linux")
     def test_linux_xdg_config_home(self):
         result = get_config_dir(
             environ={"XDG_CONFIG_HOME": "/custom/config"},
@@ -17,6 +19,7 @@ class PlatformPathsTests(unittest.TestCase):
         )
         self.assertEqual(result, Path("/custom/config/kicia-graf"))
 
+    @unittest.skipUnless(os.name == "posix", "Test ścieżek Linux")
     def test_linux_default_config_home(self):
         result = get_config_dir(
             environ={},
@@ -25,6 +28,7 @@ class PlatformPathsTests(unittest.TestCase):
         )
         self.assertEqual(result, Path("/home/user/.config/kicia-graf"))
 
+    @unittest.skipUnless(os.name == "posix", "Test ścieżek Linux")
     def test_relative_xdg_config_home_is_ignored(self):
         result = get_config_dir(
             environ={"XDG_CONFIG_HOME": "relative/config"},
