@@ -1,14 +1,14 @@
 # Installing Kicia Graf Local from a Debian package
 
-The Debian package targets Debian 13 (trixie), amd64.
+The Debian package targets Debian 13 (trixie) and Ubuntu 26.04, amd64.
 
 ## Install
 
-Download kicia-graf-local_1.0.1_amd64.deb.
+Download kicia-graf-local_1.1.0_amd64.deb.
 
 Open a terminal in the download directory and run:
 
-sudo apt install ./kicia-graf-local_1.0.1_amd64.deb
+sudo apt install ./kicia-graf-local_1.1.0_amd64.deb
 
 ## Start
 

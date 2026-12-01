@@ -4,7 +4,7 @@ Unicode true
 !include "LogicLib.nsh"
 
 !define APP_NAME "Kicia Graf"
-!define APP_VERSION "1.0.3"
+!define APP_VERSION "1.1.0"
 !define APP_PUBLISHER "sand-clown"
 !define UNINSTALL_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\KiciaGraf"
 
@@ -16,7 +16,7 @@ InstallDirRegKey HKCU "Software\KiciaGraf" "InstallDir"
 RequestExecutionLevel user
 SetCompressor /SOLID lzma
 
-VIProductVersion "1.0.3.0"
+VIProductVersion "1.1.0.0"
 VIAddVersionKey "ProductName" "${APP_NAME}"
 VIAddVersionKey "ProductVersion" "${APP_VERSION}"
 VIAddVersionKey "FileDescription" "Kicia Graf Local"

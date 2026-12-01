@@ -29,15 +29,15 @@ It keeps project structure, descriptions, documentation, code snippets and relat
 - Print/export the graph and Kanban board to PDF.
 - Local operation without an online account or hosted application backend.
 
-Project files are stored locally. The default projects directory is `~/KiciaGraf`. Application settings are stored under `$XDG_CONFIG_HOME/kicia-graf/` (default: `~/.config/kicia-graf/`). Display compatibility settings are stored separately in `display-settings.json`.
+Project files are stored locally in `~/KiciaGraf` by default. On Linux, application settings are stored under `$XDG_CONFIG_HOME/kicia-graf/` (default: `~/.config/kicia-graf/`). On Windows, settings are stored under `%APPDATA%/kicia-graf/`. Linux display compatibility settings are stored separately in `display-settings.json`.
 
 ## Supported platforms
 
-Initial distribution targets: Ubuntu 26.04 (amd64) and Debian 13 (trixie, amd64).
+Debian 13 (trixie, amd64) and Ubuntu 26.04 (amd64): Debian package. Windows 11 (x64): NSIS installer and portable package.
 
 ## Requirements
 
-The application uses Python and [pywebview](https://github.com/r0x0r/pywebview). Install the runtime dependency on Debian-based systems:
+On Debian-based systems, the application uses Python and [pywebview](https://github.com/r0x0r/pywebview). Install the runtime dependency:
 
 ```bash
 sudo apt update
@@ -56,9 +56,10 @@ Use the system Python and distribution packages. A global `pip` installation is 
 
 ## Installation
 
-Download the Debian package for your system from the [latest stable release](https://github.com/sand-clown/kicia-graf-local/releases/latest).
+Download the appropriate package for your operating system from the [latest stable release](https://github.com/sand-clown/kicia-graf-local/releases/latest).
 
-Install it with `sudo apt install ./kicia-graf-local_1.0.3_amd64.deb`.
+Install it with `sudo apt install ./kicia-graf-local_1.1.0_amd64.deb`.
+For Windows 11 x64, see [Windows installation instructions](docs/windows-installation.md).
 
 
 ## Display compatibility

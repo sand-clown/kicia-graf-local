@@ -15,8 +15,11 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - platform: Linux
+          - platform: Ubuntu 24.04
             os: ubuntu-24.04
+            python: "3.13"
+          - platform: Ubuntu 26.04
+            os: ubuntu-26.04
             python: "3.13"
           - platform: Windows
             os: windows-2025
