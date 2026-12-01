@@ -61,10 +61,33 @@ class WindowsPdfTests(unittest.TestCase):
                 ),
                 PrintToPdfAsync=Mock(side_effect=print_pdf),
             )
-            browser = SimpleNamespace(
-                CoreWebView2=core,
-                InvokeRequired=False,
-            )
+            ui_thread = {"active": False, "checked": False}
+
+            def invoke_action(action):
+                ui_thread["active"] = True
+                try:
+                    action()
+                finally:
+                    ui_thread["active"] = False
+
+            invoke = Mock(side_effect=invoke_action)
+
+            class FakeBrowser:
+                InvokeRequired = True
+
+                @property
+                def CoreWebView2(self):
+                    if not ui_thread["active"]:
+                        raise AssertionError(
+                            "CoreWebView2 odczytany poza wątkiem UI"
+                        )
+                    ui_thread["checked"] = True
+                    return core
+
+                def Invoke(self, action):
+                    return invoke(action)
+
+            browser = FakeBrowser()
             window = SimpleNamespace(
                 native=SimpleNamespace(webview=browser),
                 events=SimpleNamespace(loaded=LoadedEvent()),
@@ -123,6 +146,8 @@ class WindowsPdfTests(unittest.TestCase):
             self.assertTrue(settings.ShouldPrintBackgrounds)
             webview.create_window.assert_called_once()
             core.PrintToPdfAsync.assert_called_once()
+            invoke.assert_called_once()
+            self.assertTrue(ui_thread["checked"])
             window.destroy.assert_called_once()
 
 

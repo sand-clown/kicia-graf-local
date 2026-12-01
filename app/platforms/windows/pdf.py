@@ -67,11 +67,6 @@ def export_pdf(api, html, filename="KiciaGraf.pdf", viewport_width=1600):
             )
 
         browser = pdf_window.native.webview
-        core = browser.CoreWebView2
-        if core is None:
-            raise RuntimeError(
-                "Kontroler WebView2 nie został zainicjalizowany."
-            )
 
         from Microsoft.Web.WebView2.Core import (
             CoreWebView2PrintMediaSize,
@@ -80,6 +75,12 @@ def export_pdf(api, html, filename="KiciaGraf.pdf", viewport_width=1600):
         from System import Action
 
         def start_print():
+            core = browser.CoreWebView2
+            if core is None:
+                raise RuntimeError(
+                    "Kontroler WebView2 nie został zainicjalizowany."
+                )
+
             settings = core.Environment.CreatePrintSettings()
             settings.MediaSize = CoreWebView2PrintMediaSize.Custom
             settings.Orientation = CoreWebView2PrintOrientation.Landscape
