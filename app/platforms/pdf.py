@@ -9,9 +9,8 @@ def export_pdf(api, html, filename="KiciaGraf.pdf", viewport_width=1600):
         return backend(api, html, filename, viewport_width)
 
     if sys.platform == "win32":
-        return api._error(
-            RuntimeError("Eksport PDF dla Windows nie został jeszcze wdrożony.")
-        )
+        from .windows.pdf import export_pdf as backend
+        return backend(api, html, filename, viewport_width)
 
     return api._error(
         RuntimeError(f"Nieobsługiwany system: {sys.platform}")
