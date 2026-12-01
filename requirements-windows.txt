@@ -1,0 +1,2 @@
+# Runtime for Windows desktop builds
+pywebview==6.2.1

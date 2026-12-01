@@ -1,3 +1,4 @@
+import os
 import time
 import sys
 import subprocess
@@ -7,7 +8,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from app import launcher
+from app.platforms.linux import launcher
 from app.display_compat import (
     DEFAULT_SETTINGS,
     environment_fingerprint,
@@ -29,6 +30,7 @@ class FakeProcess:
         return self.return_code
 
 
+@unittest.skipUnless(os.name == "posix", "Testy launchera Linux")
 class LauncherTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
