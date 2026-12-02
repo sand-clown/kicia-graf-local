@@ -25,3 +25,6 @@ venv/
 
 /build/
 /packaging/windows/MicrosoftEdgeWebView2Setup.exe
+
+# Local safety copies
+*.bak-*

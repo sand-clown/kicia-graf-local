@@ -58,7 +58,7 @@ Use the system Python and distribution packages. A global `pip` installation is 
 
 Download the appropriate package for your operating system from the [latest stable release](https://github.com/sand-clown/kicia-graf-local/releases/latest).
 
-Install it with `sudo apt install ./kicia-graf-local_1.1.0_amd64.deb`.
+Install it with `sudo apt install ./kicia-graf-local_1.1.1_amd64.deb`.
 For Windows 11 x64, see [Windows installation instructions](docs/windows-installation.md).
 
 

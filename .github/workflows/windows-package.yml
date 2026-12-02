@@ -21,6 +21,16 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Read application version
+        shell: pwsh
+        run: |
+          $version = (Get-Content VERSION -Raw).Trim()
+          if ($version -notmatch '^\d+\.\d+\.\d+$') {
+            throw "Nieprawidłowa wersja w VERSION: $version"
+          }
+          "APP_VERSION=$version" >> $env:GITHUB_ENV
+          Write-Host "Building Kicia Graf Local $version"
+
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
@@ -47,7 +57,10 @@ jobs:
           $root = "dist/windows/KiciaGraf"
           $required = @(
             "$root/KiciaGraf.exe",
+            "$root/_internal/VERSION",
             "$root/_internal/static/index.html",
+            "$root/_internal/static/help/pl.html",
+            "$root/_internal/static/help/en.html",
             "$root/_internal/webview/lib/Microsoft.Web.WebView2.Core.dll",
             "$root/_internal/webview/lib/runtimes/win-x64/native/WebView2Loader.dll",
             "$root/_internal/pythonnet/runtime/Python.Runtime.dll"
@@ -57,7 +70,11 @@ jobs:
               throw "Missing build file: $file"
             }
           }
-          Write-Host "Windows build validation: OK"
+          $packagedVersion = (Get-Content "$root/_internal/VERSION" -Raw).Trim()
+          if ($packagedVersion -ne $env:APP_VERSION) {
+            throw "VERSION mismatch: expected $env:APP_VERSION, got $packagedVersion"
+          }
+          Write-Host "Windows build validation: OK ($packagedVersion)"
 
       - name: Download WebView2 bootstrapper
         shell: pwsh
@@ -91,7 +108,7 @@ jobs:
           if (!(Test-Path $makensis)) {
             throw "Nie znaleziono makensis.exe."
           }
-          & $makensis /NOCD /V3 packaging/windows/installer.nsi
+          & $makensis "/DAPP_VERSION=$env:APP_VERSION" /NOCD /V3 packaging/windows/installer.nsi
           if ($LASTEXITCODE -ne 0) {
             throw "Kompilacja instalatora NSIS nie powiodła się."
           }
@@ -100,6 +117,15 @@ jobs:
             throw "Nie utworzono KiciaGraf-Setup.exe."
           }
           Get-FileHash $installer -Algorithm SHA256
+
+      - name: Create Portable ZIP
+        shell: pwsh
+        run: |
+          Compress-Archive `
+            -Path "dist/windows/KiciaGraf/*" `
+            -DestinationPath "dist/windows/KiciaGraf-Portable.zip" `
+            -CompressionLevel Optimal
+          Get-FileHash "dist/windows/KiciaGraf-Portable.zip" -Algorithm SHA256
 
       - name: Upload installer
         uses: actions/upload-artifact@v4
@@ -112,7 +138,7 @@ jobs:
       - name: Upload portable build
         uses: actions/upload-artifact@v4
         with:
-          name: KiciaGraf-portable-test
-          path: dist/windows/KiciaGraf/
+          name: KiciaGraf-portable-${{ env.APP_VERSION }}-test
+          path: dist/windows/KiciaGraf-Portable.zip
           if-no-files-found: error
           retention-days: 14

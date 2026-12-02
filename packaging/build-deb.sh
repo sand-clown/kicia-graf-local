@@ -3,18 +3,11 @@ set -eu
 umask 022
 
 REPO_ROOT="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
-VERSION="1.1.0"
 ARCH="$(dpkg --print-architecture)"
 OUTPUT_DIR="${1:-"$REPO_ROOT/../dist"}"
-OUTPUT_FILE="$OUTPUT_DIR/kicia-graf-local_${VERSION}_${ARCH}.deb"
 
 if [ "$ARCH" != "amd64" ]; then
     echo "Nieobsługiwana architektura: $ARCH" >&2
-    exit 1
-fi
-
-if [ -e "$OUTPUT_FILE" ]; then
-    echo "Pakiet już istnieje. Nie nadpisuję: $OUTPUT_FILE" >&2
     exit 1
 fi
 
@@ -33,7 +26,26 @@ mkdir -p "$SOURCE_ROOT"
 echo "Eksportuję źródła z indeksu Git..."
 git -C "$REPO_ROOT" checkout-index --all --prefix="$SOURCE_ROOT/"
 
+[ -f "$SOURCE_ROOT/VERSION" ] || {
+    echo "Brakuje pliku VERSION w indeksie Git." >&2
+    exit 1
+}
+VERSION="$(tr -d '\r\n' < "$SOURCE_ROOT/VERSION")"
+case "$VERSION" in
+    ""|*[!0-9.]*)
+        echo "Nieprawidłowa wersja w pliku VERSION: $VERSION" >&2
+        exit 1
+        ;;
+esac
+OUTPUT_FILE="$OUTPUT_DIR/kicia-graf-local_${VERSION}_${ARCH}.deb"
+
+if [ -e "$OUTPUT_FILE" ]; then
+    echo "Pakiet już istnieje. Nie nadpisuję: $OUTPUT_FILE" >&2
+    exit 1
+fi
+
 for file in \
+    VERSION \
     app/__main__.py \
     app/launcher.py \
     app/display_compat.py \
@@ -70,6 +82,7 @@ mkdir -p \
     "$PACKAGE/usr/share/doc/kicia-graf-local"
 
 cp -a "$SOURCE_ROOT/app" "$SOURCE_ROOT/static" "$PACKAGE/opt/kicia-graf/"
+install -m 0644 "$SOURCE_ROOT/VERSION" "$PACKAGE/opt/kicia-graf/VERSION"
 
 find "$PACKAGE/opt/kicia-graf" -type d -name __pycache__ \
     -prune -exec rm -rf {} +

@@ -15,17 +15,32 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Read application version
+        id: version
+        run: echo "version=$(cat VERSION)" >> "$GITHUB_OUTPUT"
+
       - name: Build DEB
         run: |
           chmod +x packaging/build-deb.sh
           ./packaging/build-deb.sh dist
-          dpkg-deb --info dist/kicia-graf-local_1.1.0_amd64.deb
-          sha256sum dist/kicia-graf-local_1.1.0_amd64.deb
+          PACKAGE="dist/kicia-graf-local_${{ steps.version.outputs.version }}_amd64.deb"
+          dpkg-deb --info "$PACKAGE"
+          sha256sum "$PACKAGE"
+
+      - name: Validate packaged help files
+        run: |
+          PACKAGE="dist/kicia-graf-local_${{ steps.version.outputs.version }}_amd64.deb"
+          TEMP_DIR="$(mktemp -d)"
+          trap 'rm -rf "$TEMP_DIR"' EXIT
+          dpkg-deb --extract "$PACKAGE" "$TEMP_DIR"
+          test -s "$TEMP_DIR/opt/kicia-graf/static/help/pl.html"
+          test -s "$TEMP_DIR/opt/kicia-graf/static/help/en.html"
+          echo "DEB help files validation: OK"
 
       - name: Upload DEB artifact
         uses: actions/upload-artifact@v4
         with:
-          name: KiciaGraf-DEB-1.1.0
-          path: dist/kicia-graf-local_1.1.0_amd64.deb
+          name: KiciaGraf-DEB-${{ steps.version.outputs.version }}
+          path: dist/kicia-graf-local_${{ steps.version.outputs.version }}_amd64.deb
           if-no-files-found: error
           retention-days: 7

@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="pl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Instrukcja — Kicia Graf Local</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:24px;font-family:system-ui,-apple-system,sans-serif;
+color:#333;background:#fff;line-height:1.6;font-size:14px}
+main{max-width:900px;margin:0 auto}
+h1{font-size:25px;margin:0 0 8px}
+.intro{color:#777;margin:0 0 24px}
+section{padding:0 0 20px;margin:0 0 20px;border-bottom:1px solid #e8e8e8}
+h2{font-size:18px;margin:0 0 10px}
+h3{font-size:15px;margin:14px 0 5px}
+p{margin:6px 0}
+ul,ol{padding-left:22px;margin:7px 0}
+li{margin:4px 0}
+code{background:#f2f2f2;padding:2px 5px;border-radius:4px}
+.note{background:#f5f5f3;border-radius:7px;padding:10px 13px;margin:10px 0}
+@media(max-width:600px){body{padding:16px}}
+</style>
+</head><body><main>
+<h1>Instrukcja Kicia Graf Local</h1>
+<p class="intro">Przewodnik po pracy z projektami, grafem, modułami i dokumentacją.</p>
+
+<section><h2>1. Projekty i pliki</h2>
+<p>Projekt jest zapisywany w pojedynczym pliku z rozszerzeniem <code>.kic</code>. Plik zawiera strukturę grafu, moduły, ich właściwości, dokumentację i załączniki.</p>
+<ul>
+<li><b>Nowy</b> — tworzy nowy projekt.</li>
+<li><b>Otwórz</b> — otwiera istniejący projekt <code>.kic</code>.</li>
+<li><b>Zapisz</b> — zapisuje zmiany w aktualnym projekcie.</li>
+<li><b>Zapisz jako</b> — zapisuje projekt pod nową nazwą lub w innym miejscu.</li>
+<li><b>Odśwież</b> — ponownie odczytuje listę dostępnych projektów.</li>
+</ul>
+<p>Menedżer projektów w lewym panelu pozwala wybrać folder, w którym przechowywane są pliki. Można zmienić ten folder na inny.</p>
+<div class="note">Zwracaj uwagę na informację o niezapisanych zmianach. Przed zamknięciem aplikacji lub przejściem do innego projektu zapisz pracę.</div>
+<p>Pliki projektu i dołączone do niego materiały są przechowywane lokalnie. Aplikacja nie zapewnia automatycznej synchronizacji ani zewnętrznej kopii zapasowej. Warto samodzielnie wykonywać kopie ważnych plików <code>.kic</code>.</p>
+</section>
+
+<section><h2>2. Praca z grafem</h2>
+<ul>
+<li>Kliknij moduł, aby go zaznaczyć.</li>
+<li>Przeciągnij moduł, aby zmienić jego położenie.</li>
+<li>Kliknij prawym przyciskiem myszy na obszarze grafu, aby utworzyć moduł.</li>
+<li>Przeciągnij uchwyt zmiany rozmiaru, aby zmienić wymiary modułu.</li>
+<li>Użyj dostępnych punktów połączeń, aby połączyć moduły.</li>
+<li>Strzałka na połączeniu wskazuje kierunek relacji.</li>
+<li>Niepotrzebne połączenie można zaznaczyć i usunąć.</li>
+<li>Przytrzymaj <code>M</code> i przeciągnij tło, aby przesunąć widok grafu.</li>
+<li>Użyj sterowania powiększeniem, aby przybliżyć lub oddalić widok.</li>
+</ul>
+<p>Przesuwanie widoku nie zmienia położenia modułów w projekcie. Przesuwanie samych modułów zmienia ich położenie na grafie.</p>
+</section>
+
+<section><h2>3. Moduły i hierarchia</h2>
+<p>Moduł jest podstawowym elementem grafu. Może zawierać tytuł, opis, status i moduły podrzędne. Pierwsza linia tytułu jest wykorzystywana w widokach, w których potrzebna jest krótka nazwa.</p>
+<p>Moduły można organizować hierarchicznie, umieszczając moduły podrzędne wewnątrz struktury modułu nadrzędnego. Kolor modułu nadrzędnego z dziećmi jest wyliczany na podstawie statusów potomków — nie jest niezależnym statusem zapisywanym zamiast ich statusów.</p>
+<h3>Znaczenie statusów</h3>
+<ul>
+<li><b>Czerwony</b> — do zrobienia.</li>
+<li><b>Żółty</b> — w trakcie.</li>
+<li><b>Niebieski</b> — gotowe.</li>
+<li><b>Zielony</b> — przetestowane.</li>
+<li><b>Ciemnoszary</b> — nieaktywne.</li>
+<li><b>Biały</b> — koncepcyjne.</li>
+<li><b>Brązowy</b> — do weryfikacji.</li>
+<li><b>Fioletowy</b> — eksperymentalne.</li>
+<li><b>Pomarańczowy</b> — uszkodzone.</li>
+</ul>
+<p>Moduły nieaktywne i koncepcyjne są pomijane przy wyliczaniu statusu rodzica, jeżeli wśród potomków występują statusy aktywne. Jeśli potomkowie mają wyłącznie statusy nieaktywne i koncepcyjne, rodzic jest koncepcyjny, gdy występuje choć jeden potomek koncepcyjny; w przeciwnym razie jest nieaktywny.</p>
+<p>Usunięcie modułu usuwa go z grafu. Przed usunięciem sprawdź jego połączenia i zawartość.</p>
+</section>
+
+<section><h2>4. Dokumentacja modułu</h2>
+<p>Dokumentacja pozwala przechowywać informacje związane z konkretnym modułem.</p>
+<ul>
+<li><b>Opis techniczny</b> — szczegóły działania, założenia i informacje techniczne.</li>
+<li><b>Historia zmian</b> — zapis kolejnych zmian i ustaleń.</li>
+<li><b>Pliki</b> — załączniki powiązane z modułem, na przykład obrazy, dokumenty PDF lub pliki tekstowe.</li>
+</ul>
+<p>Załączniki są częścią danych projektu. Można wyświetlać dostępne materiały i pobierać je do wybranej lokalizacji za pomocą systemowego okna zapisu.</p>
+<p>Po zmianie dokumentacji lub załączników zapisz projekt, aby zachować aktualny stan.</p>
+</section>
+
+<section><h2>5. Kanban</h2>
+<p>Widok Kanban prezentuje moduły pogrupowane według ich statusów. Ułatwia przegląd postępu prac i identyfikowanie elementów wymagających uwagi.</p>
+<p>Moduły z hierarchią są prezentowane z uwzględnieniem wyliczonego statusu rodzica. Zmiana statusu modułu wpływa na jego prezentację w odpowiedniej grupie.</p>
+<p>Widok Kanban można wykorzystać do przeglądu i przygotowania wydruku lub eksportu PDF w aplikacji desktopowej.</p>
+</section>
+
+<section><h2>6. Wyszukiwanie i wygląd</h2>
+<p>Wyszukiwanie pomaga odnaleźć moduły w projekcie. Wpisz szukaną frazę w polu wyszukiwania i wybierz właściwy wynik, aby przejść do odpowiedniego elementu.</p>
+<p>Elementy interfejsu i widok grafu są dostosowane do pracy z większymi strukturami. Możesz przesuwać obszar roboczy i zmieniać powiększenie, aby wygodnie pracować na wybranym fragmencie projektu.</p>
+</section>
+
+<section><h2>7. Narzędzia AI i JSON</h2>
+<p>Aplikacja udostępnia narzędzia wymiany danych z asystentami AI.</p>
+<ul>
+<li><b>Dla AI</b> — przygotowuje dane projektu w postaci przydatnej do przekazania asystentowi.</li>
+<li><b>JSON dla AI</b> — udostępnia strukturę danych projektu do analizy lub dalszej pracy.</li>
+<li><b>Wczytaj JSON od AI</b> — pozwala wczytać projekt przygotowany przez asystenta.</li>
+</ul>
+<p>Importowany projekt jest sprawdzany i normalizowany. Aplikacja może uzupełnić brakujące wartości domyślne albo zgłosić problem z nieprawidłowymi danymi lub relacjami.</p>
+<div class="note">Przed zatwierdzeniem importu sprawdź wynik i upewnij się, że struktura, moduły, statusy i połączenia odpowiadają zamierzonemu projektowi. Nie importuj bez sprawdzenia danych, których pochodzenia nie znasz.</div>
+</section>
+
+<section><h2>8. Skróty klawiaturowe</h2>
+<ul>
+<li><code>D</code> — otwiera dokumentację zaznaczonego modułu.</li>
+<li><code>Delete</code> — usuwa zaznaczony moduł.</li>
+<li><code>N</code> — przełącza status zaznaczonego modułu na następny status z listy.</li>
+<li><code>Enter</code> — wchodzi do zaznaczonego modułu, gdy jesteś na głównym poziomie grafu.</li>
+<li><code>Escape</code> — zamyka otwartą dokumentację albo wychodzi o jeden poziom wyżej w hierarchii modułów.</li>
+<li><code>Ctrl</code>/<code>Cmd</code> + <code>Z</code> — cofnij.</li>
+<li><code>Ctrl</code>/<code>Cmd</code> + <code>Y</code> — ponów.</li>
+<li><code>Shift</code> + <code>Ctrl</code>/<code>Cmd</code> + <code>Z</code> — ponów.</li>
+<li><code>M</code> — przytrzymaj i przeciągnij planszę lewym przyciskiem myszy, aby ją przesunąć.</li>
+</ul>
+<p><code>Ctrl</code> jest używany w systemach Windows i Linux, a <code>Cmd</code> na macOS.</p>
+</section>
+
+<section><h2>9. Ważne informacje</h2>
+<ul>
+<li>Kicia Graf Local jest aplikacją przeznaczoną do pracy lokalnej.</li>
+<li>Projekt, dokumentacja i załączniki są przechowywane w pliku projektu.</li>
+<li>Aplikacja nie zapewnia automatycznej synchronizacji z chmurą ani automatycznego backupu projektu.</li>
+<li>Regularnie zapisuj projekt i wykonuj kopie zapasowe ważnych plików <code>.kic</code>.</li>
+<li>Nie usuwaj ani nie przenoś aktywnego pliku projektu poza aplikacją podczas pracy nad nim.</li>
+</ul>
+</section>
+</main></body></html>

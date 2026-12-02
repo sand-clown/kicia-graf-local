@@ -272,6 +272,65 @@ class DesktopAPITests(unittest.TestCase):
         self.assertFalse(result["ok"])
         self.assertIn("2 MB", result["error"])
 
+    def test_save_attachment_base64_preserves_bytes_and_filename(self):
+        target = self.directory / "obraz oryginalny.png"
+        self.window.results = [[str(target)]]
+
+        result = self.api.save_attachment(
+            "obraz oryginalny.png", "AAEC/w==", "base64"
+        )
+
+        self.assertTrue(result["ok"])
+        self.assertEqual(target.read_bytes(), b"\x00\x01\x02\xff")
+        self.assertEqual(
+            self.window.calls[0][1]["save_filename"],
+            "obraz oryginalny.png",
+        )
+        self.assertEqual(self.window.calls[0][0], webview.SAVE_DIALOG)
+
+    def test_save_attachment_utf8(self):
+        target = self.directory / "notatka.txt"
+        self.window.results = [[str(target)]]
+
+        result = self.api.save_attachment(
+            "notatka.txt", "Zażółć gęślą jaźń", "utf-8"
+        )
+
+        self.assertTrue(result["ok"])
+        self.assertEqual(
+            target.read_bytes(),
+            "Zażółć gęślą jaźń".encode("utf-8"),
+        )
+
+    def test_save_attachment_cancelled(self):
+        self.window.results = [None]
+        result = self.api.save_attachment("plik.bin", "YWJj", "base64")
+        self.assertEqual(result, {"ok": True, "cancelled": True})
+
+    def test_save_attachment_rejects_invalid_base64(self):
+        result = self.api.save_attachment(
+            "plik.bin", "%%%invalid%%%", "base64"
+        )
+        self.assertFalse(result["ok"])
+        self.assertIn("Base64", result["error"])
+
+    def test_save_attachment_rejects_unknown_encoding(self):
+        result = self.api.save_attachment("plik.bin", "abc", "unknown")
+        self.assertFalse(result["ok"])
+        self.assertIn("kodowanie", result["error"])
+
+    def test_save_attachment_reports_write_error(self):
+        target = self.directory / "plik.bin"
+        self.window.results = [[str(target)]]
+
+        with patch.object(
+            Path, "write_bytes", side_effect=OSError("Brak miejsca")
+        ):
+            result = self.api.save_attachment("plik.bin", "YWJj", "base64")
+
+        self.assertFalse(result["ok"])
+        self.assertIn("Brak miejsca", result["error"])
+
     def test_choose_open_file(self):
         path = self.directory / "wybrany.kic"
         self.window.results = [[str(path)]]
