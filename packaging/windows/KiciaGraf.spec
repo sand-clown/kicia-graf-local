@@ -9,6 +9,7 @@ datas = [
     (str(ROOT / "static"), "static"),
     (str(ROOT / "LICENSE"), "."),
     (str(ROOT / "THIRD_PARTY_NOTICES.md"), "."),
+    (str(ROOT / "VERSION"), "."),
 ]
 
 hiddenimports = [

@@ -8,6 +8,8 @@ from pathlib import Path
 
 import webview
 
+from .version import get_version as get_app_version
+
 
 def _get_file_dialog_type(kind):
     """Zwraca typ dialogu zgodny z różnymi wersjami pywebview."""
@@ -165,6 +167,10 @@ class DesktopAPI:
         settings["project_folder"] = str(self._project_folder)
         self._write_settings(settings)
 
+    def get_version(self):
+        """Zwraca wersję aplikacji do wyświetlenia w interfejsie."""
+        return get_app_version()
+
     def get_ui_settings(self):
         settings = self._read_settings()
         return self._success(
@@ -319,6 +325,49 @@ class DesktopAPI:
                 "mime_type": mime_type or "application/octet-stream",
                 "size": len(content),
             })
+        except Exception as exc:
+            return self._error(exc)
+
+    def save_attachment(self, filename, content, encoding):
+        """Zapisuje załącznik przez natywny dialog systemowy."""
+        try:
+            if not isinstance(filename, str) or not filename.strip():
+                raise ValueError("Nieprawidłowa nazwa załącznika")
+            if not isinstance(content, str):
+                raise ValueError("Nieprawidłowa zawartość załącznika")
+
+            safe_filename = Path(filename.replace("\\", "/")).name
+            safe_filename = safe_filename.strip(" .")
+            if not safe_filename:
+                raise ValueError("Nieprawidłowa nazwa załącznika")
+
+            if encoding == "base64":
+                try:
+                    file_content = base64.b64decode(
+                        content.encode("ascii"),
+                        validate=True,
+                    )
+                except (ValueError, UnicodeEncodeError) as exc:
+                    raise ValueError(
+                        "Nieprawidłowe kodowanie Base64 załącznika"
+                    ) from exc
+            elif encoding == "utf-8":
+                file_content = content.encode("utf-8")
+            else:
+                raise ValueError("Nieobsługiwane kodowanie załącznika")
+
+            selected = self._create_file_dialog(
+                "SAVE",
+                directory=str(self._project_folder),
+                save_filename=safe_filename,
+            )
+            path = self._dialog_path(selected)
+            if path is None:
+                return self._success(cancelled=True)
+
+            target = Path(path).expanduser()
+            target.write_bytes(file_content)
+            return self._success(path=str(target.resolve()))
         except Exception as exc:
             return self._error(exc)
 

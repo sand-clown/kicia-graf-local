@@ -1330,11 +1330,39 @@ window.KICIA_DESKTOP = true;
       download.style.cssText =
         "border:none;background:var(--blue);color:white;cursor:pointer;" +
         "font-size:13px;padding:4px 8px;border-radius:6px;margin-right:4px";
-      download.onclick = () => {
-        const link = document.createElement("a");
-        link.href = attachmentDataUrl(file);
-        link.download = file.filename;
-        link.click();
+      download.onclick = async () => {
+        const api = bridge();
+        if (!api || typeof api.save_attachment !== "function") {
+          showError("Nie można połączyć się z lokalnym modułem zapisu.");
+          return;
+        }
+
+        download.disabled = true;
+        try {
+          const result = await api.save_attachment(
+            file.filename,
+            file.content,
+            file.encoding
+          );
+
+          if (result && result.cancelled) return;
+
+          if (!result || !result.ok) {
+            showError(
+              result && result.error
+                ? result.error
+                : "Nie udało się zapisać załącznika."
+            );
+          }
+        } catch (error) {
+          showError(
+            error && error.message
+              ? error.message
+              : "Wystąpił błąd podczas zapisywania załącznika."
+          );
+        } finally {
+          download.disabled = false;
+        }
       };
       buttons.appendChild(download);
 

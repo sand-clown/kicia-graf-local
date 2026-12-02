@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Help — Kicia Graf Local</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:24px;font-family:system-ui,-apple-system,sans-serif;
+color:#333;background:#fff;line-height:1.6;font-size:14px}
+main{max-width:900px;margin:0 auto}
+h1{font-size:25px;margin:0 0 8px}
+.intro{color:#777;margin:0 0 24px}
+section{padding:0 0 20px;margin:0 0 20px;border-bottom:1px solid #e8e8e8}
+h2{font-size:18px;margin:0 0 10px}
+h3{font-size:15px;margin:14px 0 5px}
+p{margin:6px 0}
+ul,ol{padding-left:22px;margin:7px 0}
+li{margin:4px 0}
+code{background:#f2f2f2;padding:2px 5px;border-radius:4px}
+.note{background:#f5f5f3;border-radius:7px;padding:10px 13px;margin:10px 0}
+@media(max-width:600px){body{padding:16px}}
+</style>
+</head><body><main>
+<h1>Kicia Graf Local Help</h1>
+<p class="intro">A guide to projects, graphs, modules and documentation.</p>
+
+<section><h2>1. Projects and files</h2>
+<p>A project is stored in a single file with the <code>.kic</code> extension. The file contains the graph structure, modules, their properties, documentation and attachments.</p>
+<ul>
+<li><b>New</b> — creates a new project.</li>
+<li><b>Open</b> — opens an existing <code>.kic</code> project.</li>
+<li><b>Save</b> — saves changes to the current project.</li>
+<li><b>Save as</b> — saves the project under a new name or in another location.</li>
+<li><b>Refresh</b> — reloads the list of available projects.</li>
+</ul>
+<p>The project manager in the left panel lets you choose the folder used to store project files. You can change this folder whenever needed.</p>
+<div class="note">Pay attention to the unsaved-changes indicator. Save your work before closing the application or switching to another project.</div>
+<p>Project files and their attachments are stored locally. The application does not provide automatic synchronization or an external backup. Make your own copies of important <code>.kic</code> files.</p>
+</section>
+
+<section><h2>2. Working with the graph</h2>
+<ul>
+<li>Click a module to select it.</li>
+<li>Drag a module to change its position.</li>
+<li>Right-click the graph area to create a module.</li>
+<li>Drag a resize handle to change the module dimensions.</li>
+<li>Use the available connection points to connect modules.</li>
+<li>An arrow on a connection indicates the direction of the relationship.</li>
+<li>Select an unnecessary connection and delete it.</li>
+<li>Hold <code>M</code> and drag the background to pan the graph view.</li>
+<li>Use the zoom controls to zoom in or out.</li>
+</ul>
+<p>Panning the view does not change module positions in the project. Moving a module changes its position on the graph.</p>
+</section>
+
+<section><h2>3. Modules and hierarchy</h2>
+<p>A module is the basic element of a graph. It can contain a title, description, status and child modules. The first line of the title is used in views where a short name is needed.</p>
+<p>Modules can be organized hierarchically by placing child modules within a parent module structure. The color of a parent with children is calculated from descendant statuses; it is not an independent status stored in place of their statuses.</p>
+<h3>Status meanings</h3>
+<ul>
+<li><b>Red</b> — To do.</li>
+<li><b>Yellow</b> — In progress.</li>
+<li><b>Blue</b> — Ready.</li>
+<li><b>Green</b> — Tested.</li>
+<li><b>Dark gray</b> — Inactive.</li>
+<li><b>White</b> — Conceptual.</li>
+<li><b>Brown</b> — Needs verification.</li>
+<li><b>Purple</b> — Experimental.</li>
+<li><b>Orange</b> — Broken.</li>
+</ul>
+<p>Inactive and conceptual modules are ignored when calculating a parent's status if active statuses are present among its descendants. If descendants have only inactive and conceptual statuses, the parent is conceptual when at least one descendant is conceptual; otherwise, it is inactive.</p>
+<p>Deleting a module removes it from the graph. Check its connections and contents before deleting it.</p>
+</section>
+
+<section><h2>4. Module documentation</h2>
+<p>Documentation lets you store information related to a specific module.</p>
+<ul>
+<li><b>Technical description</b> — implementation details, assumptions and technical information.</li>
+<li><b>Change log</b> — a record of changes and decisions.</li>
+<li><b>Files</b> — attachments associated with the module, such as images, PDF documents or text files.</li>
+</ul>
+<p>Attachments are part of the project data. Available materials can be viewed and saved to a chosen location using the native system save dialog.</p>
+<p>After changing documentation or attachments, save the project to preserve the current state.</p>
+</section>
+
+<section><h2>5. Kanban</h2>
+<p>The Kanban view displays modules grouped by status. It helps review progress and identify items that need attention.</p>
+<p>Modules with a hierarchy are displayed using the calculated parent status. Changing a module's status affects the group in which it is displayed.</p>
+<p>The Kanban view can be used for review and for preparing a printout or PDF export in the desktop application.</p>
+</section>
+
+<section><h2>6. Search and appearance</h2>
+<p>Search helps you find modules in a project. Enter a search phrase in the search field and select the appropriate result to navigate to that element.</p>
+<p>The interface and graph view are designed to support work with larger structures. Pan the workspace and change the zoom level to work comfortably with the relevant part of a project.</p>
+</section>
+
+<section><h2>7. AI and JSON tools</h2>
+<p>The application provides tools for exchanging data with AI assistants.</p>
+<ul>
+<li><b>For AI</b> — prepares project data in a format suitable for sharing with an assistant.</li>
+<li><b>JSON for AI</b> — provides the project data structure for analysis or further work.</li>
+<li><b>Load JSON from AI</b> — loads a project prepared by an assistant.</li>
+</ul>
+<p>An imported project is checked and normalized. The application may fill in missing default values or report problems with invalid data or relationships.</p>
+<div class="note">Review the result before confirming an import. Make sure the structure, modules, statuses and connections match the intended project. Do not import unchecked data from an unknown source.</div>
+</section>
+
+<section><h2>8. Keyboard shortcuts</h2>
+<ul>
+<li><code>D</code> — opens documentation for the selected module.</li>
+<li><code>Delete</code> — deletes the selected module.</li>
+<li><code>N</code> — changes the selected module to the next status in the status list.</li>
+<li><code>Enter</code> — enters the selected module when you are at the graph root level.</li>
+<li><code>Escape</code> — closes open documentation or moves one level up in the module hierarchy.</li>
+<li><code>Ctrl</code>/<code>Cmd</code> + <code>Z</code> — undo.</li>
+<li><code>Ctrl</code>/<code>Cmd</code> + <code>Y</code> — redo.</li>
+<li><code>Shift</code> + <code>Ctrl</code>/<code>Cmd</code> + <code>Z</code> — redo.</li>
+<li><code>M</code> — hold the key and drag the canvas with the left mouse button to pan it.</li>
+</ul>
+<p><code>Ctrl</code> is used on Windows and Linux; <code>Cmd</code> is used on macOS.</p>
+</section>
+
+<section><h2>9. Important information</h2>
+<ul>
+<li>Kicia Graf Local is an application designed for local use.</li>
+<li>The project, documentation and attachments are stored in the project file.</li>
+<li>The application does not provide automatic cloud synchronization or automatic project backups.</li>
+<li>Save your project regularly and make backup copies of important <code>.kic</code> files.</li>
+<li>Do not delete or move the active project file outside the application while working on it.</li>
+</ul>
+</section>
+</main></body></html>

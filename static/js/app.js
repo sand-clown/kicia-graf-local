@@ -1279,6 +1279,23 @@ window.showAbout = function () {
     window.applyTranslations(overlay);
   }
 
+  const versionNode = document.getElementById("about-version");
+  const api = window.pywebview && window.pywebview.api;
+  if (versionNode) {
+    if (api && typeof api.get_version === "function") {
+      Promise.resolve(api.get_version())
+        .then(version => {
+          versionNode.textContent =
+            "Kicia Graf Local — Version " + String(version);
+        })
+        .catch(() => {
+          versionNode.textContent = "Kicia Graf Local — Version unavailable";
+        });
+    } else {
+      versionNode.textContent = "Kicia Graf Local — Version (development)";
+    }
+  }
+
   const closeButton = overlay.querySelector("button");
   if (closeButton) closeButton.focus();
 };
@@ -1308,389 +1325,6 @@ document.addEventListener("click", event => {
 });
 
 function showHelp() {
-  let html = `<!DOCTYPE html>
-<html lang="pl">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Kicia Graf Local — Instrukcja</title>
-<style>
-  * { box-sizing: border-box; }
-  body {
-    font-family: system-ui, -apple-system, sans-serif;
-    max-width: 1000px;
-    margin: 0 auto;
-    padding: 28px 32px 60px;
-    color: #3E3E3A;
-    background: #F7F4E1;
-    line-height: 1.65;
-    font-size: 15px;
-  }
-  header {
-    padding: 24px 28px;
-    margin-bottom: 28px;
-    color: #3E3E3A;
-    background: #E5D5C0;
-    border-radius: 12px;
-  }
-  h1 { margin: 0 0 6px; font-size: 27px; }
-  header p { margin: 0; color: #756F61; }
-  h2 {
-    margin: 34px 0 12px;
-    padding-bottom: 7px;
-    color: #687B72;
-    border-bottom: 1px solid #D8D2BB;
-    font-size: 20px;
-  }
-  h3 { margin: 20px 0 6px; color: #687B72; font-size: 16px; }
-  p { margin: 8px 0; }
-  li { margin: 6px 0; }
-  table {
-    width: 100%;
-    margin: 12px 0 18px;
-    border-collapse: collapse;
-    background: #FFFDF2;
-  }
-  th, td {
-    padding: 9px 12px;
-    border: 1px solid #D8D2BB;
-    text-align: left;
-    vertical-align: top;
-  }
-  th { background: #F6E7B8; color: #3E3E3A; }
-  .key {
-    display: inline-block;
-    padding: 2px 7px;
-    border: 1px solid #D8D2BB;
-    border-radius: 5px;
-    background: #F6E7B8;
-    font-weight: 650;
-    white-space: nowrap;
-  }
-  .note {
-    margin: 14px 0;
-    padding: 12px 16px;
-    border-left: 4px solid #B5A47A;
-    border-radius: 5px;
-    background: #F6E7B8;
-  }
-  .warning {
-    border-left-color: #C77B65;
-    background: #F3C2C2;
-  }
-  footer {
-    margin-top: 40px;
-    padding-top: 14px;
-    border-top: 1px solid #D8D2BB;
-    color: #777568;
-    font-size: 13px;
-  }
-  @media (max-width: 650px) {
-    body { padding: 16px; }
-    header { padding: 20px; }
-    th, td { padding: 7px; }
-  }
-</style>
-</head>
-<body>
-
-<header>
-  <h1>Kicia Graf Local</h1>
-  <p>Instrukcja obsługi lokalnej aplikacji do organizowania projektów w postaci grafu modułów.</p>
-</header>
-
-<h2>1. Projekty i pliki</h2>
-<p>Kicia Graf Local pracuje na jednym aktywnym projekcie. Projekt składa się z modułów, ich hierarchii, połączeń, statusów i dokumentacji.</p>
-<table>
-  <tr><th>Funkcja</th><th>Działanie</th></tr>
-  <tr><td><b>Nowy projekt</b></td><td>Tworzy nowy projekt po podaniu jego nazwy.</td></tr>
-  <tr><td><b>Otwórz plik…</b></td><td>Pozwala wskazać istniejący plik projektu.</td></tr>
-  <tr><td><b>Zapisz</b></td><td>Zapisuje zmiany w aktualnym pliku. Dla projektu bez ścieżki uruchamia zapis jako.</td></tr>
-  <tr><td><b>Zapisz jako…</b></td><td>Pozwala wybrać nazwę i miejsce zapisania projektu.</td></tr>
-  <tr><td><b>Folder projektów</b></td><td>Otwiera lokalizację, w której aplikacja przechowuje listę projektów.</td></tr>
-  <tr><td><b>Zmień folder…</b></td><td>Pozwala wskazać inny folder projektów.</td></tr>
-</table>
-<p>Projekty są zapisywane w natywnym formacie plików <b>.kic</b>.</p>
-<div class="note warning">
-  <b>Niezapisane zmiany:</b> przed utworzeniem nowego projektu lub otwarciem innego aplikacja może zapytać, czy odrzucić niezapisane zmiany. Wybierz anulowanie, jeśli chcesz pozostać przy bieżącym projekcie.
-</div>
-
-<h2>2. Praca z grafem</h2>
-<p>Graf jest przestrzenią roboczą, w której moduły przedstawiają elementy projektu, a połączenia pokazują relacje między nimi.</p>
-<table>
-  <tr><th>Akcja</th><th>Efekt</th></tr>
-  <tr><td>Kliknięcie lewym przyciskiem modułu</td><td>Zaznacza moduł.</td></tr>
-  <tr><td>Przytrzymanie lewego przycisku na module i przeciągnięcie</td><td>Przesuwa moduł. Przeciąganie rozpoczyna się po krótkim przytrzymaniu.</td></tr>
-  <tr><td>Prawy przycisk na pustym miejscu grafu</td><td>Tworzy nowy moduł w miejscu kliknięcia.</td></tr>
-  <tr><td>Uchwyt zmiany rozmiaru modułu</td><td>Pozwala zmienić rozmiar modułu.</td></tr>
-  <tr><td>Kliknięcie kropki przy module</td><td>Rozpoczyna tworzenie połączenia.</td></tr>
-  <tr><td>Kliknięcie kropki przy drugim module</td><td>Kończy tworzenie połączenia.</td></tr>
-  <tr><td>Kliknięcie strzałki połączenia</td><td>Zmienia kierunek połączenia.</td></tr>
-  <tr><td>Prawy przycisk na połączeniu</td><td>Usuwa połączenie.</td></tr>
-  <tr><td>Przytrzymanie <span class="key">M</span> i przeciąganie lewym przyciskiem</td><td>Przesuwa cały widok grafu.</td></tr>
-</table>
-<p>Przybliżanie i oddalanie widoku jest dostępne przez kontrolki zoomu na pasku aplikacji.</p>
-
-<h2>3. Moduły i ich hierarchia</h2>
-<p>Moduł reprezentuje pojedynczy element projektu. Może zawierać moduły podrzędne, tworząc strukturę hierarchiczną.</p>
-<ul>
-  <li>Tytuł i opis modułu można edytować w panelu modułu.</li>
-  <li>Pierwsza linia tytułu jest nazwą wyświetlaną w nagłówku modułu i dokumentacji.</li>
-  <li>Moduł można usunąć z panelu modułu lub skrótem klawiaturowym.</li>
-  <li>Moduł zawierający elementy podrzędne można otworzyć, aby pracować na niższym poziomie struktury.</li>
-</ul>
-<p>Status modułu określa jego stan pracy:</p>
-<table>
-  <tr><th>Status</th><th>Znaczenie</th></tr>
-  <tr><td>🔴 Czerwony</td><td>Do zrobienia</td></tr>
-  <tr><td>🟡 Żółty</td><td>W trakcie</td></tr>
-  <tr><td>🔵 Niebieski</td><td>Gotowe</td></tr>
-  <tr><td>🟢 Zielony</td><td>Przetestowane</td></tr>
-  <tr><td>⚪ Szary</td><td>Nieaktywne</td></tr>
-  <tr><td>🟤 Brązowy</td><td>Do weryfikacji</td></tr>
-  <tr><td>🟣 Fioletowy</td><td>Eksperymentalne</td></tr>
-  <tr><td>⚪ Biały</td><td>Koncepcyjne</td></tr>
-  <tr><td>🟠 Pomarańczowy</td><td>Uszkodzone</td></tr>
-</table>
-<div class="note">
-  <b>Status i kolor modułu nadrzędnego:</b>
-  jeśli moduł zawiera elementy podrzędne, jego kolor jest wyliczany na podstawie statusów dzieci i dalszych potomków. Nie zmienia to statusu zapisanego bezpośrednio w module — jest to wyłącznie sposób prezentacji postępu w grafie i na tablicy Kanban.
-  <ul>
-    <li><b>Szary i biały:</b> statusy Nieaktywne i Koncepcyjne są pomijane, jeśli istnieją aktywne statusy. Jeżeli wszystkie elementy są szare lub białe, rodzic będzie biały, gdy występuje choć jeden biały; w przeciwnym razie szary.</li>
-    <li><b>Pomarańczowy:</b> wystarczy, że co najmniej jeden aktywny potomek ma status Uszkodzone.</li>
-    <li><b>Brązowy:</b> jeśli nie występuje pomarańczowy, pierwszeństwo ma status Do weryfikacji.</li>
-    <li><b>Żółty:</b> jeśli nie występują powyższe statusy, pierwszeństwo ma W trakcie. Kolor żółty pojawia się również wtedy, gdy wśród aktywnych potomków występuje Czerwony razem z innym aktywnym statusem.</li>
-    <li><b>Fioletowy:</b> jeśli nie zadziałała wcześniejsza reguła, obecność statusu Eksperymentalne daje kolor fioletowy.</li>
-    <li><b>Czerwony:</b> gdy wszystkie aktywne elementy mają status Do zrobienia.</li>
-    <li><b>Zielony:</b> gdy wszystkie aktywne elementy mają status Przetestowane.</li>
-    <li><b>Niebieski:</b> gdy wszystkie aktywne elementy są Gotowe albo gdy występuje przynajmniej jeden niebieski i nie zadziałała wcześniejsza reguła.</li>
-    <li><b>Szary:</b> kolor domyślny dla pozostałych kombinacji.</li>
-  </ul>
-  Reguły są stosowane od góry według podanej kolejności pierwszeństwa. Kolor rodzica uwzględnia również statusy dalszych poziomów hierarchii.
-</div>
-
-<h2>4. Dokumentacja modułu</h2>
-<p>Dokumentację otwiera się dla zaznaczonego modułu. Zawiera ona opis, dziennik zmian oraz pliki.</p>
-<h3>Opis techniczny</h3>
-<p>Opis można budować z osobnych wpisów tekstowych. Wpisy można dodawać i usuwać.</p>
-<h3>Dziennik zmian</h3>
-<p>Służy do zapisywania informacji o wykonanych pracach i zmianach. Nowy wpis otrzymuje datę i godzinę.</p>
-<h3>Pliki</h3>
-<p>W sekcji plików można przechowywać treści powiązane z modułem, na przykład kod, konfigurację lub skrypty.</p>
-<div class="note">
-  Zmiany dokumentacji są zapisywane w aktywnym projekcie. Stan zapisu jest sygnalizowany w widoku dokumentacji.
-</div>
-
-<h2>5. Tablica Kanban</h2>
-<p>Tablica Kanban pokazuje moduły w kolumnach odpowiadających ich statusom.</p>
-<ul>
-  <li>Otwórz widok przyciskiem <b>Tablica</b>.</li>
-  <li>Przeciągaj karty między kolumnami, aby zmieniać status modułów.</li>
-  <li>Tablicę można wydrukować lub pobrać zgodnie z dostępnymi kontrolkami.</li>
-</ul>
-
-<h2>6. Wyszukiwanie i wygląd</h2>
-<ul>
-  <li><b>Szukaj</b> — wyszukuje moduły w projekcie.</li>
-  <li><b>Etykiety</b> — pokazuje lub ukrywa etykiety na grafie.</li>
-  <li><b>Motyw</b> — zmienia sposób wyświetlania grafu.</li>
-  <li><b>Czcionka</b> — pozwala dostosować wielkość tekstu.</li>
-  <li><b>Przybliż / Oddal</b> — zmienia skalę widoku grafu.</li>
-</ul>
-
-<h2>7. Współpraca z AI</h2>
-<p>Aplikacja udostępnia funkcje wymiany danych z modelami AI.</p>
-<ol>
-  <li><b>Dla AI</b> — kopiuje instrukcję opisującą format projektu i zasady przygotowania danych dla Kicia Graf.</li>
-  <li><b>JSON dla AI</b> — eksportuje dane aktualnego projektu, które można przekazać modelowi do analizy lub rozbudowy.</li>
-  <li><b>Wczytaj JSON od AI</b> — pozwala wkleić JSON przygotowany przez model i sprawdzić go przed utworzeniem projektu.</li>
-</ol>
-<div class="note warning">
-  Import JSON obejmuje walidację i podgląd. Po zatwierdzeniu aplikacja przygotowuje nowy plik projektu. Bieżący projekt nie powinien zostać zastąpiony po cichu — anulowanie lub nieudany zapis pozostawia go bez zmian.
-</div>
-
-<h2>8. Skróty klawiaturowe</h2>
-<table>
-  <tr><th>Skrót</th><th>Działanie</th></tr>
-  <tr><td><span class="key">D</span></td><td>Otwiera dokumentację zaznaczonego modułu.</td></tr>
-  <tr><td><span class="key">Delete</span></td><td>Usuwa zaznaczony moduł — aplikacja prosi o potwierdzenie.</td></tr>
-  <tr><td><span class="key">N</span></td><td>Przechodzi do kolejnego statusu modułu.</td></tr>
-  <tr><td><span class="key">Enter</span></td><td>Wchodzi w strukturę zaznaczonego modułu, jeśli ma to zastosowanie.</td></tr>
-  <tr><td><span class="key">Escape</span></td><td>Zamyka dokumentację lub wychodzi o poziom wyżej w strukturze.</td></tr>
-  <tr><td><span class="key">Ctrl</span> + <span class="key">Z</span> / <span class="key">Cmd</span> + <span class="key">Z</span></td><td>Cofa ostatnią zmianę projektu.</td></tr>
-  <tr><td><span class="key">Ctrl</span> + <span class="key">Y</span> / <span class="key">Cmd</span> + <span class="key">Y</span></td><td>Ponawia cofniętą zmianę.</td></tr>
-  <tr><td><span class="key">Shift</span> + <span class="key">Ctrl</span> + <span class="key">Z</span> / <span class="key">Shift</span> + <span class="key">Cmd</span> + <span class="key">Z</span></td><td>Ponawia cofniętą zmianę.</td></tr>
-</table>
-<p>Skróty projektu nie przechwytują standardowej edycji tekstu w polach formularzy.</p>
-
-<h2>9. Ważne informacje</h2>
-<ul>
-  <li>Kicia Graf Local jest lokalną aplikacją desktopową.</li>
-  <li>Projekt i jego dokumentacja są przechowywane w pliku projektu na komputerze.</li>
-  <li>Aplikacja nie zapewnia automatycznego backupu ani synchronizacji z usługą zewnętrzną.</li>
-  <li>Warto regularnie zapisywać projekt i samodzielnie wykonywać kopie ważnych plików.</li>
-  <li>Przed zamknięciem aplikacji upewnij się, że nie ma niezapisanych zmian.</li>
-</ul>
-
-<footer>
-  Kicia Graf Local — instrukcja wbudowana w aplikację.
-</footer>
-</body>
-</html>`;
-
-
-  if (typeof window.getLanguage === "function" && window.getLanguage() === "en") {
-    const helpTranslations = [
-      ['<html lang="pl">', '<html lang="en">'],
-      ['Kicia Graf Local — Instrukcja', 'Kicia Graf Local — User Guide'],
-      ['Instrukcja obsługi lokalnej aplikacji do organizowania projektów w postaci grafu modułów.', 'User guide for the local application used to organize projects as a graph of modules.'],
-      ['1. Projekty i pliki', '1. Projects and files'],
-      ['Kicia Graf Local pracuje na jednym aktywnym projekcie. Projekt składa się z modułów, ich hierarchii, połączeń, statusów i dokumentacji.', 'Kicia Graf Local works with one active project at a time. A project consists of modules, their hierarchy, connections, statuses and documentation.'],
-      ['Funkcja', 'Function'],
-      ['Działanie', 'Description'],
-      ['Nowy projekt', 'New project'],
-      ['Tworzy nowy projekt po podaniu jego nazwy.', 'Creates a new project after you enter its name.'],
-      ['Otwórz plik…', 'Open file…'],
-      ['Pozwala wskazać istniejący plik projektu.', 'Lets you select an existing project file.'],
-      ['Zapisz', 'Save'],
-      ['Zapisuje zmiany w aktualnym pliku. Dla projektu bez ścieżki uruchamia zapis jako.', 'Saves changes to the current file. If the project has no file path yet, the Save As operation is started.'],
-      ['Zapisz jako…', 'Save As…'],
-      ['Pozwala wybrać nazwę i miejsce zapisania projektu.', 'Lets you choose the project file name and location.'],
-      ['Folder projektów', 'Projects folder'],
-      ['Otwiera lokalizację, w której aplikacja przechowuje listę projektów.', 'Opens the location where the application stores the project list.'],
-      ['Zmień folder…', 'Change folder…'],
-      ['Pozwala wskazać inny folder projektów.', 'Lets you select a different projects folder.'],
-      ['Projekty są zapisywane w natywnym formacie plików <b>.kic</b>.', 'Projects are saved in the native <b>.kic</b> file format.'],
-      ['Niezapisane zmiany:', 'Unsaved changes:'],
-      ['przed utworzeniem nowego projektu lub otwarciem innego aplikacja może zapytać, czy odrzucić niezapisane zmiany. Wybierz anulowanie, jeśli chcesz pozostać przy bieżącym projekcie.', 'before creating a new project or opening another one, the application may ask whether you want to discard unsaved changes. Choose Cancel if you want to keep working on the current project.'],
-      ['2. Praca z grafem', '2. Working with the graph'],
-      ['Graf jest przestrzenią roboczą, w której moduły przedstawiają elementy projektu, a połączenia pokazują relacje między nimi.', 'The graph is the workspace where modules represent project elements and connections show the relationships between them.'],
-      ['Akcja', 'Action'],
-      ['Efekt', 'Result'],
-      ['Kliknięcie lewym przyciskiem modułu', 'Left-click a module'],
-      ['Zaznacza moduł.', 'Selects the module.'],
-      ['Przytrzymanie lewego przycisku na module i przeciągnięcie', 'Hold the left mouse button on a module and drag'],
-      ['Przesuwa moduł. Przeciąganie rozpoczyna się po krótkim przytrzymaniu.', 'Moves the module. Dragging starts after briefly holding the button down.'],
-      ['Prawy przycisk na pustym miejscu grafu', 'Right-click an empty area of the graph'],
-      ['Tworzy nowy moduł w miejscu kliknięcia.', 'Creates a new module at the clicked location.'],
-      ['Uchwyt zmiany rozmiaru modułu', 'Module resize handle'],
-      ['Pozwala zmienić rozmiar modułu.', 'Lets you resize the module.'],
-      ['Kliknięcie kropki przy module', 'Click the connection dot next to a module'],
-      ['Rozpoczyna tworzenie połączenia.', 'Starts creating a connection.'],
-      ['Kliknięcie kropki przy drugim module', 'Click the dot next to another module'],
-      ['Kończy tworzenie połączenia.', 'Completes the connection.'],
-      ['Kliknięcie strzałki połączenia', 'Click a connection arrow'],
-      ['Zmienia kierunek połączenia.', 'Changes the connection direction.'],
-      ['Prawy przycisk na połączeniu', 'Right-click a connection'],
-      ['Usuwa połączenie.', 'Deletes the connection.'],
-      ['Przytrzymanie <span class="key">M</span> i przeciąganie lewym przyciskiem', 'Hold <span class="key">M</span> and drag with the left mouse button'],
-      ['Przesuwa cały widok grafu.', 'Moves the entire graph view.'],
-      ['Przybliżanie i oddalanie widoku jest dostępne przez kontrolki zoomu na pasku aplikacji.', 'You can zoom in and out using the zoom controls on the application toolbar.'],
-      ['3. Moduły i ich hierarchia', '3. Modules and their hierarchy'],
-      ['Moduł reprezentuje pojedynczy element projektu. Może zawierać moduły podrzędne, tworząc strukturę hierarchiczną.', 'A module represents an individual project element. It can contain child modules, creating a hierarchical structure.'],
-      ['Tytuł i opis modułu można edytować w panelu modułu.', 'You can edit the module title and description in the module panel.'],
-      ['Pierwsza linia tytułu jest nazwą wyświetlaną w nagłówku modułu i dokumentacji.', 'The first line of the title is the name displayed in the module header and documentation.'],
-      ['Moduł można usunąć z panelu modułu lub skrótem klawiaturowym.', 'You can delete a module from the module panel or by using a keyboard shortcut.'],
-      ['Moduł zawierający elementy podrzędne można otworzyć, aby pracować na niższym poziomie struktury.', 'You can open a module containing child elements to work at a lower level of the hierarchy.'],
-      ['Status modułu określa jego stan pracy:', 'A module status indicates its current work state:'],
-      ['Status', 'Status'],
-      ['Znaczenie', 'Meaning'],
-      ['Czerwony', 'Red'],
-      ['Do zrobienia', 'To do'],
-      ['Żółty', 'Yellow'],
-      ['W trakcie', 'In progress'],
-      ['Niebieski', 'Blue'],
-      ['Gotowe', 'Ready'],
-      ['Zielony', 'Green'],
-      ['Przetestowane', 'Tested'],
-      ['Szary', 'Gray'],
-      ['Nieaktywne', 'Inactive'],
-      ['Brązowy', 'Brown'],
-      ['Do weryfikacji', 'Needs verification'],
-      ['Fioletowy', 'Purple'],
-      ['Eksperymentalne', 'Experimental'],
-      ['Biały', 'White'],
-      ['Koncepcyjne', 'Conceptual'],
-      ['Pomarańczowy', 'Orange'],
-      ['Uszkodzone', 'Broken'],
-      ['Status i kolor modułu nadrzędnego:', 'Parent module status and color:'],
-      ['jeśli moduł zawiera elementy podrzędne, jego kolor jest wyliczany na podstawie statusów dzieci i dalszych potomków. Nie zmienia to statusu zapisanego bezpośrednio w module — jest to wyłącznie sposób prezentacji postępu w grafie i na tablicy Kanban.', 'if a module contains child elements, its displayed color is calculated from the statuses of its children and further descendants. This does not change the status stored directly in the module. It is only a way of presenting progress in the graph and on the Kanban board.'],
-      ['Szary i biały:', 'Gray and white:'],
-      ['statusy Nieaktywne i Koncepcyjne są pomijane, jeśli istnieją aktywne statusy. Jeżeli wszystkie elementy są szare lub białe, rodzic będzie biały, gdy występuje choć jeden biały; w przeciwnym razie szary.', 'Inactive and Conceptual statuses are ignored when active statuses exist. If all elements are gray or white, the parent is white if at least one white element exists; otherwise it is gray.'],
-      ['Pomarańczowy:', 'Orange:'],
-      ['wystarczy, że co najmniej jeden aktywny potomek ma status Uszkodzone.', 'the parent becomes orange if at least one active descendant has the Broken status.'],
-      ['Brązowy:', 'Brown:'],
-      ['jeśli nie występuje pomarańczowy, pierwszeństwo ma status Do weryfikacji.', 'if orange does not apply, Needs verification takes priority.'],
-      ['Żółty:', 'Yellow:'],
-      ['jeśli nie występują powyższe statusy, pierwszeństwo ma W trakcie. Kolor żółty pojawia się również wtedy, gdy wśród aktywnych potomków występuje Czerwony razem z innym aktywnym statusem.', 'if none of the statuses above applies, In progress takes priority. Yellow is also used when an active descendant with the To do status exists together with another active status.'],
-      ['Fioletowy:', 'Purple:'],
-      ['jeśli nie zadziałała wcześniejsza reguła, obecność statusu Eksperymentalne daje kolor fioletowy.', 'if none of the previous rules applies, the presence of an Experimental status makes the parent purple.'],
-      ['Czerwony:', 'Red:'],
-      ['gdy wszystkie aktywne elementy mają status Do zrobienia.', 'when all active elements have the To do status.'],
-      ['Zielony:', 'Green:'],
-      ['gdy wszystkie aktywne elementy mają status Przetestowane.', 'when all active elements have the Tested status.'],
-      ['Niebieski:', 'Blue:'],
-      ['gdy wszystkie aktywne elementy są Gotowe albo gdy występuje przynajmniej jeden niebieski i nie zadziałała wcześniejsza reguła.', 'when all active elements are Ready, or when at least one blue element exists and no previous rule applies.'],
-      ['Szary:', 'Gray:'],
-      ['kolor domyślny dla pozostałych kombinacji.', 'the default color for all remaining combinations.'],
-      ['Reguły są stosowane od góry według podanej kolejności pierwszeństwa. Kolor rodzica uwzględnia również statusy dalszych poziomów hierarchii.', 'The rules are applied from top to bottom in the priority order shown. The parent color also takes into account statuses at deeper levels of the hierarchy.'],
-      ['4. Dokumentacja modułu', '4. Module documentation'],
-      ['Dokumentację otwiera się dla zaznaczonego modułu. Zawiera ona opis, dziennik zmian oraz pliki.', 'Documentation is opened for the selected module. It contains a description, a change log and files.'],
-      ['Opis techniczny', 'Technical description'],
-      ['Opis można budować z osobnych wpisów tekstowych. Wpisy można dodawać i usuwać.', 'The description can be built from separate text entries. Entries can be added and deleted.'],
-      ['Dziennik zmian', 'Change log'],
-      ['Służy do zapisywania informacji o wykonanych pracach i zmianach. Nowy wpis otrzymuje datę i godzinę.', 'Use it to record completed work and changes. Each new entry receives a date and time.'],
-      ['Pliki', 'Files'],
-      ['W sekcji plików można przechowywać treści powiązane z modułem, na przykład kod, konfigurację lub skrypty.', 'The Files section can store content related to the module, such as code, configuration files or scripts.'],
-      ['Zmiany dokumentacji są zapisywane w aktywnym projekcie. Stan zapisu jest sygnalizowany w widoku dokumentacji.', 'Documentation changes are saved in the active project. The save state is indicated in the documentation view.'],
-      ['5. Tablica Kanban', '5. Kanban board'],
-      ['Tablica Kanban pokazuje moduły w kolumnach odpowiadających ich statusom.', 'The Kanban board displays modules in columns corresponding to their statuses.'],
-      ['Otwórz widok przyciskiem <b>Tablica</b>.', 'Open the view using the <b>Board</b> button.'],
-      ['Przeciągaj karty między kolumnami, aby zmieniać status modułów.', 'Drag cards between columns to change module statuses.'],
-      ['Tablicę można wydrukować lub pobrać zgodnie z dostępnymi kontrolkami.', 'You can print or export the board using the available controls.'],
-      ['6. Wyszukiwanie i wygląd', '6. Search and appearance'],
-      ['Szukaj', 'Search'],
-      ['wyszukuje moduły w projekcie.', 'searches for modules in the project.'],
-      ['Etykiety', 'Labels'],
-      ['pokazuje lub ukrywa etykiety na grafie.', 'shows or hides labels on the graph.'],
-      ['Motyw', 'Theme'],
-      ['zmienia sposób wyświetlania grafu.', 'changes the graph appearance.'],
-      ['Czcionka', 'Font size'],
-      ['pozwala dostosować wielkość tekstu.', 'lets you adjust the text size.'],
-      ['Przybliż / Oddal', 'Zoom in / Zoom out'],
-      ['zmienia skalę widoku grafu.', 'changes the graph zoom level.'],
-      ['7. Współpraca z AI', '7. Working with AI'],
-      ['Aplikacja udostępnia funkcje wymiany danych z modelami AI.', 'The application provides features for exchanging data with AI models.'],
-      ['Dla AI', 'AI instructions'],
-      ['kopiuje instrukcję opisującą format projektu i zasady przygotowania danych dla Kicia Graf.', 'copies instructions describing the project format and the rules for preparing data for Kicia Graf.'],
-      ['JSON dla AI', 'JSON for AI'],
-      ['eksportuje dane aktualnego projektu, które można przekazać modelowi do analizy lub rozbudowy.', 'exports the current project data so it can be provided to a model for analysis or further development.'],
-      ['Wczytaj JSON od AI', 'Import JSON from AI'],
-      ['pozwala wkleić JSON przygotowany przez model i sprawdzić go przed utworzeniem projektu.', 'lets you paste JSON prepared by a model and validate it before creating a project.'],
-      ['Import JSON obejmuje walidację i podgląd. Po zatwierdzeniu aplikacja przygotowuje nowy plik projektu. Bieżący projekt nie powinien zostać zastąpiony po cichu — anulowanie lub nieudany zapis pozostawia go bez zmian.', 'JSON import includes validation and a preview. After confirmation, the application prepares a new project file. The current project should not be silently replaced. Cancelling or an unsuccessful save leaves it unchanged.'],
-      ['8. Skróty klawiaturowe', '8. Keyboard shortcuts'],
-      ['Otwiera dokumentację zaznaczonego modułu.', 'Opens documentation for the selected module.'],
-      ['Usuwa zaznaczony moduł — aplikacja prosi o potwierdzenie.', 'Deletes the selected module. The application asks for confirmation.'],
-      ['Przechodzi do kolejnego statusu modułu.', 'Moves the module to the next status.'],
-      ['Wchodzi w strukturę zaznaczonego modułu, jeśli ma to zastosowanie.', 'Enters the selected module structure, if applicable.'],
-      ['Zamyka dokumentację lub wychodzi o poziom wyżej w strukturze.', 'Closes documentation or moves one level up in the hierarchy.'],
-      ['Cofa ostatnią zmianę projektu.', 'Undoes the last project change.'],
-      ['Ponawia cofniętą zmianę.', 'Redoes the last undone change.'],
-      ['Skróty projektu nie przechwytują standardowej edycji tekstu w polach formularzy.', 'Project shortcuts do not intercept standard text editing in form fields.'],
-      ['9. Ważne informacje', '9. Important information'],
-      ['Kicia Graf Local jest lokalną aplikacją desktopową.', 'Kicia Graf Local is a local desktop application.'],
-      ['Projekt i jego dokumentacja są przechowywane w pliku projektu na komputerze.', 'The project and its documentation are stored in the project file on your computer.'],
-      ['Aplikacja nie zapewnia automatycznego backupu ani synchronizacji z usługą zewnętrzną.', 'The application does not provide automatic backups or synchronization with an external service.'],
-      ['Warto regularnie zapisywać projekt i samodzielnie wykonywać kopie ważnych plików.', 'Save your project regularly and make your own backup copies of important files.'],
-      ['Przed zamknięciem aplikacji upewnij się, że nie ma niezapisanych zmian.', 'Before closing the application, make sure there are no unsaved changes.'],
-      ['Kicia Graf Local — instrukcja wbudowana w aplikację.', 'Kicia Graf Local — built-in application guide.'],
-    ];
-
-    for (const [source, translated] of helpTranslations) {
-      html = html.replaceAll(source, translated);
-    }
-  }
-
   const overlay = document.getElementById("help-overlay");
   const frame = document.getElementById("help-frame");
 
@@ -1699,7 +1333,13 @@ function showHelp() {
     return;
   }
 
-  frame.srcdoc = html;
+  const language =
+    typeof window.getLanguage === "function" &&
+    window.getLanguage() === "en"
+      ? "en"
+      : "pl";
+
+  frame.src = `help/${language}.html`;
   overlay.hidden = false;
 
   const closeButton = overlay.querySelector("button");
